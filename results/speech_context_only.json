@@ -1,0 +1,305 @@
+{
+ "speech_r8000 toto-2 0.3": {
+  "windows": 400,
+  "typical, step 1": [
+   0.9899511539083071,
+   0.8128633140854788,
+   1.0
+  ],
+  "mean squared error, step 1": 1.0237911205768213,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 toto-2 resolution": {
+  "windows": 400,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9999875584348725,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 chronos-3 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.9126517653708672,
+   0.816592887353334,
+   1.0
+  ],
+  "mean squared error, step 1": 1.0080737208199038,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 chronos-3 resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9999230850545511,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 timesfm-2.5 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.9162448648872377,
+   0.7390203951554004,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9356072993819574,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 timesfm-2.5 resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9997885205861315,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 tirex 0.3": {
+  "windows": 400,
+  "typical, step 1": [
+   1.0,
+   0.9133455764351998,
+   1.0
+  ],
+  "mean squared error, step 1": 0.980444165479992,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 tirex resolution": {
+  "windows": 400,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9994134911104846,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 moirai-2 0.3": {
+  "windows": 400,
+  "typical, step 1": [
+   0.9217764914254105,
+   0.7250531383362178,
+   1.0
+  ],
+  "mean squared error, step 1": 1.0172592595051881,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 moirai-2 resolution": {
+  "windows": 400,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.987091184077601,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 chronos-2 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.8226199859635063,
+   0.6259518422135633,
+   0.9950707239639952
+  ],
+  "mean squared error, step 1": 0.7690156166928666,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 chronos-2 resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9704385759072698,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 chronos-bolt 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.605332013074793,
+   0.5227784938710723,
+   0.7241618433701782
+  ],
+  "mean squared error, step 1": 0.7610024492831231,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r8000 chronos-bolt resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   1.0,
+   0.8320628833387862,
+   1.0
+  ],
+  "mean squared error, step 1": 0.8909852448078518,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 toto-2 0.3": {
+  "windows": 400,
+  "typical, step 1": [
+   0.8259158824816599,
+   0.6778232665981245,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9122231490428752,
+  "typical, steps 2-4": 1.0053577668889757
+ },
+ "speech_r16000 toto-2 resolution": {
+  "windows": 400,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9993771158970574,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 chronos-3 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.7318404973533088,
+   0.6382308927165768,
+   0.8353471993129143
+  ],
+  "mean squared error, step 1": 0.9341034308447352,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 chronos-3 resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9994740508230605,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 timesfm-2.5 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.6510553370982102,
+   0.5631443028073148,
+   0.784596248634545
+  ],
+  "mean squared error, step 1": 0.7931310399813661,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 timesfm-2.5 resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9946492485305268,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 tirex 0.3": {
+  "windows": 400,
+  "typical, step 1": [
+   0.8408618164771251,
+   0.6997821017231975,
+   1.0
+  ],
+  "mean squared error, step 1": 0.8013775741294265,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 tirex resolution": {
+  "windows": 400,
+  "typical, step 1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mean squared error, step 1": 0.996772166087724,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 moirai-2 0.3": {
+  "windows": 400,
+  "typical, step 1": [
+   0.5468380138704234,
+   0.43207366652439283,
+   0.7557812963564823
+  ],
+  "mean squared error, step 1": 0.6653160504437852,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 moirai-2 resolution": {
+  "windows": 400,
+  "typical, step 1": [
+   1.0,
+   0.6420772949054564,
+   1.0
+  ],
+  "mean squared error, step 1": 0.9459390891860395,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 chronos-2 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.4212001822520942,
+   0.3293995641868911,
+   0.5146248188783512
+  ],
+  "mean squared error, step 1": 0.6487298031038574,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 chronos-2 resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.9847364015601715,
+   0.6271035577096435,
+   1.0
+  ],
+  "mean squared error, step 1": 0.8831463934841199,
+  "typical, steps 2-4": 1.0
+ },
+ "speech_r16000 chronos-bolt 0.3": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.29437675180376344,
+   0.23896502415567242,
+   0.3684652151029131
+  ],
+  "mean squared error, step 1": 0.5923770160030516,
+  "typical, steps 2-4": 0.9405385718168355
+ },
+ "speech_r16000 chronos-bolt resolution": {
+  "windows": 1200,
+  "typical, step 1": [
+   0.3620654432376699,
+   0.2849114680884588,
+   0.5075482351540705
+  ],
+  "mean squared error, step 1": 0.7887451040912581,
+  "typical, steps 2-4": 1.0
+ },
+ "rule 5": {
+  "first": {
+   "speech_r8000 chronos-bolt": true,
+   "speech_r8000 chronos-2": true,
+   "speech_r8000 timesfm-2.5": false,
+   "speech_r8000 chronos-3": false,
+   "speech_r16000 chronos-bolt": true,
+   "speech_r16000 chronos-2": true,
+   "speech_r16000 timesfm-2.5": true,
+   "speech_r16000 chronos-3": true
+  },
+  "second": {
+   "speech_r16000 chronos-3": false,
+   "speech_r16000 timesfm-2.5": true,
+   "speech_r16000 chronos-2": true,
+   "speech_r16000 chronos-bolt": true
+  },
+  "added": {
+   "speech_r16000 toto-2": false,
+   "speech_r16000 tirex": false,
+   "speech_r16000 moirai-2": true
+  }
+ }
+}

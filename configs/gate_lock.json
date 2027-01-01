@@ -1,0 +1,409 @@
+{
+ "sha256 of the windows": "8d99d502d07764e41116a1176d50e4bf853a02632bad0791cfd7c34160b4b281",
+ "sha256 of contexts.npz": "91c8c7c0f0e2d456b6aa15b3871ad507d9df0c858a1eb5a8a4bc03a0ca3f4f7a",
+ "resolution": {
+  "chronos-bolt": 0.08181157079876243,
+  "chronos-2": 0.019302818721879625,
+  "moirai-2": 0.01718891010198682,
+  "tirex": 0.001957300680127367,
+  "timesfm-2.5": 0.001566493895362865,
+  "chronos-3": 0.0006959672877513413,
+  "toto-2": 0.0005485821775106387
+ },
+ "pairs judged by rule 3": 61,
+ "sets": {
+  "breath_fast": {
+   "windows": 311,
+   "units": 39,
+   "noise share": 0.0021195043045777275,
+   "open at the first step, gate at 0.3": 0.9935691318327974,
+   "open at the first step": {
+    "chronos-bolt": 0.9581993569131833,
+    "chronos-2": 0.8520900321543409,
+    "moirai-2": 0.842443729903537,
+    "tirex": 0.48231511254019294,
+    "timesfm-2.5": 0.4694533762057878,
+    "chronos-3": 0.3408360128617363,
+    "toto-2": 0.31189710610932475
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "breath_slow": {
+   "windows": 311,
+   "units": 39,
+   "noise share": 0.002350772577577802,
+   "open at the first step, gate at 0.3": 0.9967845659163987,
+   "open at the first step": {
+    "chronos-bolt": 0.9935691318327974,
+    "chronos-2": 0.8810289389067524,
+    "moirai-2": 0.8681672025723473,
+    "tirex": 0.45980707395498394,
+    "timesfm-2.5": 0.4180064308681672,
+    "chronos-3": 0.21864951768488747,
+    "toto-2": 0.14469453376205788
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3"
+   ]
+  },
+  "heart_fast": {
+   "windows": 311,
+   "units": 39,
+   "noise share": 0.02862788039290507,
+   "open at the first step, gate at 0.3": 0.9646302250803859,
+   "open at the first step": {
+    "chronos-bolt": 0.909967845659164,
+    "chronos-2": 0.19292604501607716,
+    "moirai-2": 0.1414790996784566,
+    "tirex": 0.0,
+    "timesfm-2.5": 0.0,
+    "chronos-3": 0.0,
+    "toto-2": 0.0
+   },
+   "judged by rule 3": [
+    "chronos-bolt"
+   ]
+  },
+  "heart_slow": {
+   "windows": 311,
+   "units": 39,
+   "noise share": 0.687600918894361,
+   "open at the first step, gate at 0.3": 0.028938906752411574,
+   "open at the first step": {
+    "chronos-bolt": 0.0,
+    "chronos-2": 0.0,
+    "moirai-2": 0.0,
+    "tirex": 0.0,
+    "timesfm-2.5": 0.0,
+    "chronos-3": 0.0,
+    "toto-2": 0.0
+   },
+   "judged by rule 3": []
+  },
+  "pressure_fast": {
+   "windows": 151,
+   "units": 19,
+   "noise share": 0.00022411751349341773,
+   "open at the first step, gate at 0.3": 1.0,
+   "open at the first step": {
+    "chronos-bolt": 1.0,
+    "chronos-2": 1.0,
+    "moirai-2": 1.0,
+    "tirex": 0.9933774834437086,
+    "timesfm-2.5": 0.9867549668874173,
+    "chronos-3": 0.9536423841059603,
+    "toto-2": 0.9403973509933775
+   },
+   "judged by rule 3": []
+  },
+  "pressure_slow": {
+   "windows": 151,
+   "units": 19,
+   "noise share": 0.0022816538513577046,
+   "open at the first step, gate at 0.3": 0.9933774834437086,
+   "open at the first step": {
+    "chronos-bolt": 0.9933774834437086,
+    "chronos-2": 0.9933774834437086,
+    "moirai-2": 0.9933774834437086,
+    "tirex": 0.44370860927152317,
+    "timesfm-2.5": 0.3509933774834437,
+    "chronos-3": 0.17880794701986755,
+    "toto-2": 0.10596026490066225
+   },
+   "judged by rule 3": []
+  },
+  "tide_fast": {
+   "windows": 768,
+   "units": 96,
+   "noise share": 0.0004488953269162548,
+   "open at the first step, gate at 0.3": 0.9856770833333334,
+   "open at the first step": {
+    "chronos-bolt": 0.9713541666666666,
+    "chronos-2": 0.9114583333333334,
+    "moirai-2": 0.8984375,
+    "tirex": 0.6940104166666666,
+    "timesfm-2.5": 0.6731770833333334,
+    "chronos-3": 0.5598958333333334,
+    "toto-2": 0.52734375
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "tide_slow": {
+   "windows": 768,
+   "units": 96,
+   "noise share": 0.002616072403718324,
+   "open at the first step, gate at 0.3": 0.984375,
+   "open at the first step": {
+    "chronos-bolt": 0.9596354166666666,
+    "chronos-2": 0.8684895833333334,
+    "moirai-2": 0.8619791666666666,
+    "tirex": 0.4049479166666667,
+    "timesfm-2.5": 0.3606770833333333,
+    "chronos-3": 0.20963541666666666,
+    "toto-2": 0.15494791666666666
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "ground_fast": {
+   "windows": 270,
+   "units": 34,
+   "noise share": 0.0012434347837898018,
+   "open at the first step, gate at 0.3": 0.9962962962962963,
+   "open at the first step": {
+    "chronos-bolt": 0.9518518518518518,
+    "chronos-2": 0.8666666666666667,
+    "moirai-2": 0.8518518518518519,
+    "tirex": 0.5962962962962963,
+    "timesfm-2.5": 0.5407407407407407,
+    "chronos-3": 0.3851851851851852,
+    "toto-2": 0.3592592592592593
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5"
+   ]
+  },
+  "ground_slow": {
+   "windows": 270,
+   "units": 34,
+   "noise share": 0.0117356676260773,
+   "open at the first step, gate at 0.3": 0.9518518518518518,
+   "open at the first step": {
+    "chronos-bolt": 0.8148148148148148,
+    "chronos-2": 0.5703703703703704,
+    "moirai-2": 0.562962962962963,
+    "tirex": 0.24814814814814815,
+    "timesfm-2.5": 0.2222222222222222,
+    "chronos-3": 0.0962962962962963,
+    "toto-2": 0.07777777777777778
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2"
+   ]
+  },
+  "chaos_fast": {
+   "windows": 442,
+   "units": 221,
+   "noise share": 5.038466990477303e-09,
+   "open at the first step, gate at 0.3": 0.9615384615384616,
+   "open at the first step": {
+    "chronos-bolt": 0.9547511312217195,
+    "chronos-2": 0.9343891402714932,
+    "moirai-2": 0.9343891402714932,
+    "tirex": 0.9004524886877828,
+    "timesfm-2.5": 0.8959276018099548,
+    "chronos-3": 0.8823529411764706,
+    "toto-2": 0.8800904977375565
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "chaos_slow": {
+   "windows": 442,
+   "units": 221,
+   "noise share": 0.0035072651573879897,
+   "open at the first step, gate at 0.3": 0.9095022624434389,
+   "open at the first step": {
+    "chronos-bolt": 0.8054298642533937,
+    "chronos-2": 0.6425339366515838,
+    "moirai-2": 0.6289592760180995,
+    "tirex": 0.43665158371040724,
+    "timesfm-2.5": 0.416289592760181,
+    "chronos-3": 0.36877828054298645,
+    "toto-2": 0.34615384615384615
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "pedestrians": {
+   "windows": 600,
+   "units": 40,
+   "noise share": 0.14474479397968282,
+   "open at the first step, gate at 0.3": 0.845,
+   "open at the first step": {
+    "chronos-bolt": 0.22166666666666668,
+    "chronos-2": 0.0,
+    "moirai-2": 0.0,
+    "tirex": 0.0,
+    "timesfm-2.5": 0.0,
+    "chronos-3": 0.0,
+    "toto-2": 0.0
+   },
+   "judged by rule 3": []
+  },
+  "air": {
+   "windows": 19,
+   "units": 9,
+   "noise share": 0.2327935920630834,
+   "open at the first step, gate at 0.3": 0.8421052631578947,
+   "open at the first step": {
+    "chronos-bolt": 0.0,
+    "chronos-2": 0.0,
+    "moirai-2": 0.0,
+    "tirex": 0.0,
+    "timesfm-2.5": 0.0,
+    "chronos-3": 0.0,
+    "toto-2": 0.0
+   },
+   "judged by rule 3": []
+  },
+  "weather": {
+   "windows": 320,
+   "units": 40,
+   "noise share": 0.04486984620879392,
+   "open at the first step, gate at 0.3": 0.990625,
+   "open at the first step": {
+    "chronos-bolt": 0.715625,
+    "chronos-2": 0.14375,
+    "moirai-2": 0.125,
+    "tirex": 0.009375,
+    "timesfm-2.5": 0.00625,
+    "chronos-3": 0.0,
+    "toto-2": 0.0
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2"
+   ]
+  },
+  "wind": {
+   "windows": 403,
+   "units": 37,
+   "noise share": 0.016353937303069103,
+   "open at the first step, gate at 0.3": 0.8089330024813896,
+   "open at the first step": {
+    "chronos-bolt": 0.6823821339950372,
+    "chronos-2": 0.5136476426799007,
+    "moirai-2": 0.5037220843672456,
+    "tirex": 0.15632754342431762,
+    "timesfm-2.5": 0.13895781637717122,
+    "chronos-3": 0.05955334987593052,
+    "toto-2": 0.04962779156327544
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5"
+   ]
+  },
+  "demand": {
+   "windows": 200,
+   "units": 40,
+   "noise share": 0.010290347535485703,
+   "open at the first step, gate at 0.3": 0.995,
+   "open at the first step": {
+    "chronos-bolt": 0.975,
+    "chronos-2": 0.805,
+    "moirai-2": 0.755,
+    "tirex": 0.005,
+    "timesfm-2.5": 0.0,
+    "chronos-3": 0.0,
+    "toto-2": 0.0
+   },
+   "judged by rule 3": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2"
+   ]
+  },
+  "tail": {
+   "windows": 1000,
+   "units": 1000,
+   "noise share": 0.0003059382153430478,
+   "open at the first step, gate at 0.3": 1.0,
+   "open at the first step": {
+    "chronos-bolt": 1.0,
+    "chronos-2": 1.0,
+    "moirai-2": 1.0,
+    "tirex": 0.997,
+    "timesfm-2.5": 0.99,
+    "chronos-3": 0.805,
+    "toto-2": 0.716
+   },
+   "judged by rule 3": []
+  },
+  "prior": {
+   "windows": 1000,
+   "units": 1000,
+   "noise share": 0.3469562670106959,
+   "open at the first step, gate at 0.3": 0.45,
+   "open at the first step": {
+    "chronos-bolt": 0.207,
+    "chronos-2": 0.086,
+    "moirai-2": 0.082,
+    "tirex": 0.026,
+    "timesfm-2.5": 0.025,
+    "chronos-3": 0.015,
+    "toto-2": 0.013
+   },
+   "judged by rule 3": []
+  },
+  "resonant": {
+   "windows": 1000,
+   "units": 1000,
+   "noise share": 0.0033349294878724928,
+   "open at the first step, gate at 0.3": 1.0,
+   "open at the first step": {
+    "chronos-bolt": 0.943,
+    "chronos-2": 0.745,
+    "moirai-2": 0.729,
+    "tirex": 0.43,
+    "timesfm-2.5": 0.399,
+    "chronos-3": 0.334,
+    "toto-2": 0.322
+   },
+   "judged by rule 3": []
+  }
+ }
+}

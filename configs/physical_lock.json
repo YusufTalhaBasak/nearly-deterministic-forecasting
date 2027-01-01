@@ -1,0 +1,279 @@
+{
+ "sha256 of the windows": "a2b59e0f422e63f42fc50deeec16ff6e1fd7693de7f74de1925cc680601b47fb",
+ "sha256 of contexts.npz": "6447ec518030d06b22c3be4ed7f00674a504e31a9f953b7dd1f31f221ad18349",
+ "resolution": {
+  "chronos-bolt": 0.08181157079876243,
+  "chronos-2": 0.019302818721879625,
+  "moirai-2": 0.01718891010198682,
+  "tirex": 0.001957300680127367,
+  "timesfm-2.5": 0.001566493895362865,
+  "chronos-3": 0.0006959672877513413,
+  "toto-2": 0.0005485821775106387
+ },
+ "predicted pairs": "49 of 84",
+ "signals": {
+  "pulse_fast": {
+   "windows": 424,
+   "groups": 53,
+   "noise share": 0.00014585911332659545,
+   "quartiles": [
+    0.00010195448913449602,
+    0.00027141361782194364
+   ],
+   "after the filter": 0.9304240520702096,
+   "gate open at step 1, 4, 16, 64": [
+    0.986,
+    0.986,
+    0.125,
+    0.0
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "pulse_slow": {
+   "windows": 424,
+   "groups": 53,
+   "noise share": 0.006790199208592861,
+   "quartiles": [
+    0.0038198677334760713,
+    0.01093765106197302
+   ],
+   "after the filter": 0.3692699955723384,
+   "gate open at step 1, 4, 16, 64": [
+    0.993,
+    0.134,
+    0.007,
+    0.0
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2"
+   ]
+  },
+  "breath_fast": {
+   "windows": 361,
+   "groups": 49,
+   "noise share": 1.2213450259440018e-05,
+   "quartiles": [
+    7.301308203577369e-06,
+    2.4491640700534215e-05
+   ],
+   "after the filter": 0.867600502063697,
+   "gate open at step 1, 4, 16, 64": [
+    0.986,
+    0.986,
+    0.986,
+    0.175
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "breath_slow": {
+   "windows": 361,
+   "groups": 49,
+   "noise share": 0.00030232168444532706,
+   "quartiles": [
+    0.0001835427413300477,
+    0.0006062037534681358
+   ],
+   "after the filter": 0.9005294379324275,
+   "gate open at step 1, 4, 16, 64": [
+    0.983,
+    0.983,
+    0.205,
+    0.0
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "heart_fast": {
+   "windows": 424,
+   "groups": 53,
+   "noise share": 0.1349652749193902,
+   "quartiles": [
+    0.07585637735055002,
+    0.18277273181746445
+   ],
+   "after the filter": 0.9457436078603323,
+   "gate open at step 1, 4, 16, 64": [
+    0.884,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "predicted to fail": []
+  },
+  "heart_slow": {
+   "windows": 424,
+   "groups": 53,
+   "noise share": 0.41158168997203115,
+   "quartiles": [
+    0.20613929113429225,
+    0.6318240177530781
+   ],
+   "after the filter": 0.47911655622818106,
+   "gate open at step 1, 4, 16, 64": [
+    0.009,
+    0.002,
+    0.0,
+    0.0
+   ],
+   "predicted to fail": []
+  },
+  "tide_fast": {
+   "windows": 664,
+   "groups": 83,
+   "noise share": 0.0003156986118725276,
+   "quartiles": [
+    0.00010352018319641301,
+    0.0009254757221854726
+   ],
+   "after the filter": 0.6834366394810987,
+   "gate open at step 1, 4, 16, 64": [
+    0.992,
+    0.992,
+    0.985,
+    0.393
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "tide_slow": {
+   "windows": 664,
+   "groups": 83,
+   "noise share": 0.0016115935560065335,
+   "quartiles": [
+    0.0007352739227721443,
+    0.0032574740785881514
+   ],
+   "after the filter": 0.7223426249047651,
+   "gate open at step 1, 4, 16, 64": [
+    0.997,
+    0.997,
+    0.34,
+    0.059
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex"
+   ]
+  },
+  "ground_fast": {
+   "windows": 472,
+   "groups": 59,
+   "noise share": 0.0032296566922389576,
+   "quartiles": [
+    0.000440908684558888,
+    0.024947489992981527
+   ],
+   "after the filter": 0.41890996886518733,
+   "gate open at step 1, 4, 16, 64": [
+    0.972,
+    0.845,
+    0.462,
+    0.051
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2"
+   ]
+  },
+  "ground_slow": {
+   "windows": 472,
+   "groups": 59,
+   "noise share": 0.03127703963861138,
+   "quartiles": [
+    0.007398249552441454,
+    0.1402650415347251
+   ],
+   "after the filter": 0.8308957809408771,
+   "gate open at step 1, 4, 16, 64": [
+    0.858,
+    0.581,
+    0.055,
+    0.006
+   ],
+   "predicted to fail": [
+    "chronos-bolt"
+   ]
+  },
+  "chaos_fast": {
+   "windows": 444,
+   "groups": 222,
+   "noise share": 2.6984758467202713e-11,
+   "quartiles": [
+    8.469195692571237e-17,
+    4.01564672131798e-06
+   ],
+   "after the filter": 7.070430530618724e-06,
+   "gate open at step 1, 4, 16, 64": [
+    0.984,
+    0.959,
+    0.691,
+    0.255
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2",
+    "tirex",
+    "timesfm-2.5",
+    "chronos-3",
+    "toto-2"
+   ]
+  },
+  "chaos_slow": {
+   "windows": 444,
+   "groups": 222,
+   "noise share": 0.0026591106698992647,
+   "quartiles": [
+    2.6618479394334737e-05,
+    0.03389283740953186
+   ],
+   "after the filter": 0.4213785989156061,
+   "gate open at step 1, 4, 16, 64": [
+    0.928,
+    0.529,
+    0.104,
+    0.038
+   ],
+   "predicted to fail": [
+    "chronos-bolt",
+    "chronos-2",
+    "moirai-2"
+   ]
+  }
+ }
+}

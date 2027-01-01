@@ -1,0 +1,789 @@
+% TMLR format with the official, unchanged style files (tmlr.sty, tmlr.bst, fancyhdr.sty) from
+% https://github.com/JmlrOrg/tmlr-style-file.
+%   submission: \usepackage{tmlr}            (anonymous, "Under review as submission to TMLR")
+%   arXiv:      \usepackage[preprint]{tmlr}  (with authors)
+%   accepted:   \usepackage[accepted]{tmlr}  (with authors, \month, \year and \openreview)
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype,graphicx,booktabs,array,amsmath,amssymb,amsthm,xcolor,placeins}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\usepackage{url}
+\usepackage{caption}\captionsetup[table]{skip=8pt}  % one line between title and table, as the guide asks
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{proposition}{Proposition}[section]
+\newcommand{\E}{\mathbb{E}}
+\title{Limited Relative Precision in Time Series Foundation Models: A Diagnosis on Nearly Deterministic Series}
+
+% arxiv.tex defines \arxivauthors and \codeplace and then reads this file.
+\ifdefined\arxivauthors\author{\arxivauthors}\else\author{Anonymous authors}\fi
+\providecommand{\codeplace}{The code is in the supplementary material.}
+\providecommand{\codewhere}{The supplementary material contains}
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The easiest series to forecast should be those that are almost completely determined by their past. We show that the neural forecasters we tested fail on exactly these series: on simulated autoregressive
+series of this kind, the avoidable error is larger than the noise itself in 50--95\% of the forecasts of 18 public foundation models and in 24\% of the forecasts of transformers that we trained on
+autoregressive processes, while Burg's classical method almost never fails. What these networks lack is precision: their error depends on the power of the input and falls far too slowly when the noise falls.
+To probe this limit without any training, we fit a short linear filter to the context, let the unchanged network forecast the residual, and invert the filter. This reduces the failures to 1--27\% for the public models and to 0.1\% for our
+transformers. The precision of a network, measured once on simulated series, also tells in advance for which recorded signals the filter improves the first step (48 of 49 predicted cases on pulse, breathing, tides, ground motion and simulated chaos).
+If the filter is used only where this precision is insufficient, an increase of the error by 5\% can be ruled out in 89 of the 90 cases on new data in which the filter was used. This safety has a cost: Toto~2.0 then fails on 14\% of the nearly deterministic series instead of 1\%.
+The improvement is limited to the first few steps of the forecast, and for autoregressive processes themselves Burg's method remains the better choice.
+\end{abstract}
+
+\section{Introduction}
+
+A foundation model for time series forecasts a series that it has never seen from the recent past of that series, without being fitted to it
+\citep{ansari2024,das2024,ansari2025}. Such models are usually compared by their average accuracy over large collections of data. A good average can hide a kind of series on which a model fails.
+
+This paper is about such a kind, and it is not the one that we expected. We call a series \emph{nearly deterministic} if its next value is almost completely fixed by its past.
+Water levels and the pulse wave are examples, and so is any smooth signal with little noise that is sampled fast enough. One would expect these series to be the easiest
+to forecast. Figure~\ref{fig:intro}a shows a different picture. The series is a simulated autoregressive (AR) process with very little noise, and its next values can be computed almost exactly from
+the past. Nevertheless, the forecast of the foundation model Chronos-2 leaves the correct path at the first step.
+This is not an exception: the more predictable a series is, the more often the models that we tested fail (Figure~\ref{fig:intro}b).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{figs/intro.pdf}
+\caption{\textbf{The forecasters we tested fail on the most predictable series, and a short filter repairs most failures.} (a) A nearly deterministic AR series ($\sigma^2=1.8\cdot10^{-4}$) and forecasts of its next eight values by Chronos-2,
+without and with the proposed filter. Dotted: the best possible forecast. The series was chosen by a fixed procedure
+(Appendix~\ref{app:details}). (b)~Share of one-step forecasts that fail, on 4\,000 AR series grouped by noise variance (grey: nearly deterministic series). (c)~The same with the proposed method ($k=3$; ours $k=2$, mean of three training runs).}
+\label{fig:intro}
+\end{figure}
+
+\textbf{Problem.} We ask how common such failures are, what limits the models, and whether they can be repaired without training the model again. For this we need series for which the best
+possible forecast is known. AR processes have this property. The error of any forecast can then be split into the noise, which no method can predict, and an avoidable part. We say that a forecast fails
+if the avoidable part is larger than the noise. On nearly deterministic AR series the 18 public foundation models that we test fail in 50--95\% of the cases, and
+transformers that we trained on AR processes fail in 24\%. The classical method of \citet{burg1975} almost never fails. The
+context therefore contains the information that a good forecast needs.
+
+\textbf{Diagnosis and repair.} We find that the networks we tested have a limited relative precision. When the noise in a series becomes weaker, the best possible error falls in proportion, but the error of a
+network hardly falls, because it depends mainly on the power of the input. A numerical example shows the difficulty. If the noise share is $10^{-4}$, the noise has 1\% of the amplitude of the signal, and a forecast that is off by 2\% of the amplitude has already failed, although it looks perfect in a plot.
+We therefore remove the predictable part of the series before the network sees it (Figure~\ref{fig:method}). A linear prediction filter with three coefficients is fitted to the context. The network, which is
+not changed, forecasts the residual of the filter, and the forecast of the series is obtained by inverting the filter. Noise makes up a much larger part of the residual than of the series, so a moderate relative precision is
+enough. A gate decides at each step of the forecast whether the filter is used.
+
+\textbf{Why not simply use Burg's method?} For AR processes one should: it fails almost never, and our method does not improve on it. AR processes serve here as a test for which the best forecast is known, and the filter serves mainly as a probe of what limits the networks. If an easier input
+removes the failures of an unchanged network, then the network was able to forecast the series and lacked only the precision. For systems that have to handle many kinds of series, where Burg's method cannot replace a foundation model, the filter is also useful in itself (Section~\ref{sec:burg}).
+
+The contributions of the paper are the following.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item We show that neural forecasters of every size that we tested fail on nearly deterministic series, public ones and our own, with and without attention (Section~\ref{sec:failure}).
+\item We characterize the failures by one number for each model, its \emph{resolution}. A model typically fails on series whose share of noise is below its resolution (Section~\ref{sec:why}).
+\item We propose a filter and a gate that repair most failures at the first steps without training (Section~\ref{sec:method}), and we test them on simulated series, speech, physical signals and
+ordinary forecasting data (Sections~\ref{sec:repair}--\ref{sec:gate}). The criteria of the tests were fixed in advance, and we also report those that were not met.
+\end{itemize}
+
+Filtering a series before forecasting it is a classical idea (Section~\ref{sec:related}), so the filter itself is not new. What we add to it is its use on a trained model that stays as it is, and a rule that tells when it is needed.
+
+\section{Problem Statement}\label{sec:setup}
+
+\subsection{Nearly Deterministic Series}
+An AR($p$) process satisfies
+\begin{equation}
+x_t=\sum_{j=1}^{p}a_j\,x_{t-j}+v_t ,\quad v_t\sim\mathcal N(0,\sigma^2)\ \text{independent}.\label{eq:ar}
+\end{equation}
+A forecaster receives a context $x_1,\dots,x_n$ and returns a forecast $f$ of $x_{n+1}$. It knows neither the coefficients $a_j$ nor the noise variance $\sigma^2$.
+We scale every process to unit variance. Then $\sigma^2$ is the share of the signal power that cannot be predicted from the past. We call a series
+nearly deterministic, or \emph{hard}, if $\sigma^2<10^{-3}$, which means that the noise has less than about 3\% of the amplitude of the signal. This limit is a convention. The failures set in gradually, and at a different noise level for each model (Section~\ref{sec:why}).
+
+\subsection{Failure of a Forecast}
+Let $\mu=\sum_ja_jx_{n+1-j}$ be the conditional mean of the next value. It is the best possible forecast. Any other forecast $f$ has the expected squared error
+\begin{equation}
+\mathbb{E}\,(x_{n+1}-f)^2=\sigma^2+(f-\mu)^2 .\label{eq:error}
+\end{equation}
+The first term is the noise and cannot be avoided. The second term is the \emph{avoidable error}. We say that a forecast \emph{fails} if $(f-\mu)^2>\sigma^2$, that is, if more than half of its expected error could have been avoided. For a forecast $h$ steps ahead,
+$\mu$ and $\sigma^2$ are replaced by the conditional mean and variance of $x_{n+h}$.
+
+It is useful to divide both quantities by the mean square $P$ of the input. The \emph{noise share} of the input is $r=\sigma^2/P$, and the \emph{relative error} of the forecast is
+$D=(f-\mu)^2/P$. A forecast fails exactly if
+\begin{equation}
+D>r .\label{eq:fail}
+\end{equation}
+The noise share describes how precise the forecast has to be, and the relative error describes how precise it is. Neither quantity changes if the series is multiplied by a constant. The input scaling that is built into the public models therefore cannot remove the problem.
+
+\textbf{The task.} Given a trained model that cannot be changed and a nearly deterministic context, we want a forecast that does not fail. On contexts that are not nearly deterministic, the forecast of the model should not become worse.
+
+\section{Proposed Method}\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+  box/.style={draw,rounded corners=1.5pt,minimum height=8.5mm,align=center,inner xsep=5pt},
+  model/.style={box,fill=black!8}]
+\node (x) {context $x$};
+\node[box,right=8mm of x] (f) {fit filter $c$,\\ compute residual};
+\node[model,right=11mm of f] (m1) {frozen model};
+\node[box,right=11mm of m1] (u) {invert filter};
+\node[box,right=15mm of u] (g) {gate: choose\\ for each step};
+\node[right=6mm of g] (y) {forecast};
+\node[model,below=6mm of m1] (m2) {frozen model};
+\draw[->] (x)--(f); \draw[->] (f)--node[above]{$e/s$}(m1); \draw[->] (m1)--node[above]{$\hat e_i$}(u);
+\draw[->] (u)--node[above]{if $W_i<\tau$}(g); \draw[->] (g)--(y);
+\draw[->] (x) |- (m2); \draw[->] (m2) -| node[pos=0.25,above]{otherwise}(g);
+\end{tikzpicture}
+\caption{\textbf{The proposed method.} Upper path: the model forecasts the scaled residual $e/s$ of a short linear filter, which is then inverted. Lower path: the usual forecast. The gate takes the upper path at step $i$ if the estimated noise share $W_i$ is below a threshold $\tau$.}
+\label{fig:method}
+\end{figure}
+
+\subsection{Filtering the Context}
+If the relative error $D$ of a model cannot be made small enough, the other side of \eqref{eq:fail} can be changed. We look for an input with a larger noise share from which the forecast of $x$ can still be recovered.
+The residual of a linear prediction filter is such an input. We fit coefficients $c_1,\dots,c_k$ to the context by Burg's method and compute
+\begin{equation}
+e_t=x_t-\sum_{j=1}^{k}c_j\,x_{t-j},\qquad s^2=\text{mean square of }e_t .\label{eq:residual}
+\end{equation}
+The model receives $e_t/s$, which has unit power, and returns a forecast $\hat e$ of its next value. Inverting the filter gives the forecast of the series,
+\begin{equation}
+f_k=\sum_{j=1}^{k}c_j\,x_{n+1-j}+s\,\hat e .\label{eq:filter}
+\end{equation}
+ 
+\begin{proposition}\label{prop:filter}
+Let $m$ be the conditional mean of $e_{n+1}/s$ given the context and the true coefficients. Then
+$(f_k-\mu)^2=s^2(\hat e-m)^2$. Hence $f_k$ fails if and only if the relative error of the model on the filtered input, $(\hat e-m)^2$,
+is larger than the noise share of that input, $\sigma^2/s^2$.
+\end{proposition}
+\begin{proof}
+The sum in $x_{n+1}=\sum_jc_jx_{n+1-j}+s\,(e_{n+1}/s)$ is known. Therefore $\mu=\sum_jc_jx_{n+1-j}+s\,m$, and subtracting this from \eqref{eq:filter} gives the first claim. Given the context, $e_{n+1}/s$ has the variance $\sigma^2/s^2$, which gives the second.
+\end{proof}
+The filter thus raises the noise share from $\sigma^2/P$ to $\sigma^2/s^2$, and nothing else in the condition changes. \textbf{The filter does not make the model more precise. It makes the series less demanding.} It does not have to be a good forecaster itself. It only has to remove enough of the predictable part that the precision of the model suffices for the rest.
+On our hard series the median noise share rises from $3\cdot10^{-4}$ to 0.12 with two coefficients and to 0.50 with three, which is above the resolution of every model that we test.
+
+\subsection{Several Steps Ahead: Gate and Guard}
+For a longer forecast, \eqref{eq:filter} is applied step by step, and the forecasts are fed back into the filter. Their errors accumulate, so the filter can do harm far ahead, where the series is no longer predictable.
+A gate prevents this. The complete method is as follows.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item \emph{Filter.} With $k=3$ coefficients, compute $e$ and $s$ from \eqref{eq:residual}, let the model forecast $e/s$, which gives $\hat e_1,\hat e_2,\dots$, and invert the filter,
+$\hat x_{n+i}=\sum_jc_j\hat x_{n+i-j}+s\,\hat e_i$, where $\hat x_t=x_t$ for $t\le n$.
+\item \emph{Gate.} Fit an AR model of order 8 to the context. With the impulse response $\psi_0,\psi_1,\dots$ of this model, the mean square $s_8^2$ of its residual and the power $P$ of the context, the noise share of step $i$ is estimated by
+$W_i=s_8^2\sum_{j<i}\psi_j^2/P$. Use $\hat x_{n+i}$ if $W_i<\tau$, and the forecast from the unfiltered context otherwise.
+\item \emph{Guard.} If one of the last 8 residuals is larger than $5s$ in absolute value, use the unfiltered forecast for all steps. This covers a jump just before the forecast begins.
+\end{enumerate}
+This costs two AR fits and a second pass through the model.
+
+\textbf{Choice of the filter.} The filter is short on purpose. Two coefficients can cancel one resonance, and a third one a slow trend. In our development experiments this removed most failures of every public model, and we use the same length for all of them. A much longer filter would do the forecasting itself and leave
+only noise to the model. Our own networks, which forecast one step, are more precise and need only two coefficients. The gate needs only a rough estimate of the noise share. For it we use a fixed order of 8, the largest of our simulated series.
+
+\textbf{Choice of the threshold.} We consider two thresholds. The first is $\tau=0.3$ for all models, chosen from three values in development experiments. It uses the filter wherever the series is predictable.
+The second is $\tau=\rho$, where $\rho$ is the resolution of the model, that is, the noise share below which its typical forecast fails. It is measured once on simulated series (Section~\ref{sec:why}). This gate uses the filter only where the
+particular model needs it. We introduced it after the first gate had done harm on physical signals (Section~\ref{sec:gate}). Unless we say otherwise, $\tau=0.3$.
+
+\section{Experimental Setup}\label{sec:protocol}
+
+\textbf{Simulated series.} We draw the order $p$ uniformly from $1,\dots,8$ and the poles in conjugate pairs with radius uniform on $[0.2,0.95]$ and angle uniform on $(0,\pi)$, plus one real pole if $p$ is
+odd. We call this distribution the \emph{prior}. Only 1.7\% of its series are hard. We therefore also draw a separate set of hard series, by drawing from the prior and keeping the series with $\sigma^2<10^{-3}$. A third set, \emph{slow oscillations}, has orders 4--8 and pole radii in $[0.97,0.999]$. Contexts have
+256 samples. Unless stated otherwise, we use 2\,000 series of each set.
+
+\textbf{Public models.} We test seven foundation models of five developers: Chronos-Bolt \citep{ansari2024}, Chronos-2 \citep{ansari2025}, Chronos-3
+\citep{chronos3}, TimesFM~2.5 \citep{das2024}, Toto~2.0 \citep{toto2}, Moirai~2.0 \citep{moirai2} and TiRex \citep{tirex}, which is a recurrent network \citep{xlstm}. Three of them come in several sizes, which gives 18 models in all. They are used
+as released, in 32-bit precision, with the median as the forecast (Appendix~\ref{app:details}).
+
+\textbf{Our networks.} We cannot know what the public models were trained on. We therefore also train networks on the prior itself, with fresh series in every step. The main model is a transformer with 6 layers and 19 million parameters, trained
+three times from different random seeds. Two variants of the same size replace the attention layers by an LSTM \citep{hochreiter1997} or remove the softmax from the attention. The loss gives series with little noise a large weight
+(Appendix~\ref{app:training}). If these networks fail, the reason cannot be unfamiliar data. In all, we trained 31 networks.
+
+\textbf{Reference methods.} The classical reference is Burg's method \citep{burg1975} with the order chosen by minimum description length \citep{rissanen1978}. It is fitted to the context alone. For series from the prior we also compute the Bayes predictor,
+the best forecast for someone who knows the prior but not the process (Appendix~\ref{app:bayes}).
+
+\textbf{Protocol.} We developed the method on earlier simulated series, on speech and on the ETT data \citep{zhou2021}. We then fixed the method, the criteria and the code of the analysis before we computed forecasts on new data. After the first round of tests we
+added the guard, because one context had ended just after a jump, and repeated the tests on a second set of new data. The physical signals and the second gate have separate criteria, also fixed in advance. Table~\ref{tab:score} gives an overview, and Appendix~\ref{app:details} lists all criteria and their outcomes. \codeplace
+
+\textbf{Terms.} The \emph{typical} error is the median over series or windows. We say that an increase of the error by 5\% \emph{can be excluded} if the 95\% interval of the ratio of the mean squared errors, method over unfiltered model, lies below 1.05. Brackets give
+95\% bootstrap intervals over series, or over channels, speakers, subjects, stations or simulated systems where several windows come from the same source.
+
+\begin{table}[t]
+\caption{\textbf{The tests of the method.} A case is a model, or a pair of a model and a data set.}
+\label{tab:score}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.455\textwidth}>{\raggedright\arraybackslash}p{0.295\textwidth}@{}}
+\toprule
+Test & Data & Outcome\\
+\midrule
+Repair on simulated series & 6\,000 AR series in two rounds: hard, prior, slow oscillations & holds in all 53 cases\\
+\addlinespace[2pt]
+Speech, first step & 40 speakers, two sampling rates & holds in 10 of 15 cases\\
+\addlinespace[2pt]
+No harm on ordinary data & exchange rates, electricity, traffic, solar power, 47 series of NAB & holds in 47 of 51 cases\\
+\addlinespace[2pt]
+Prediction for physical signals & 53 patients, 83 tide gauges, 59 seismic stations, 222 chaotic systems & 2 of 6 criteria met; first step as predicted in 48 of 49 cases\\
+\addlinespace[2pt]
+Second gate, new data & 39 subjects, 96 tide gauges, 34 seismic stations, 221 chaotic systems, 5 ordinary data sets, 3\,000 AR series & 5 of 6 criteria met; no harm in 89 of the 90 cases in which the gate opened\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+
+\subsection{How Often Do the Models Fail?}\label{sec:failure}
+
+\begin{table}[t]
+\caption{Failures at the first step (\%) on 2\,000 hard series, without a filter and with the proposed method for two filter lengths $k$. Our networks: mean of three training runs.}
+\label{tab:onestep}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+ & without filter & $k=2$ & $k=3$\\
+\midrule
+Our transformers & 23.9 & 0.1 & --\\
+Our LSTMs & 20.7 & 0.1 & --\\
+Ours without softmax & 66.1 & 8.0 & --\\
+\midrule
+Toto 2.0 & 59.1 & 4.4 & 0.9\\
+Chronos-3 & 61.9 & 5.4 & 1.1\\
+TiRex & 71.1 & 21.4 & 8.6\\
+TimesFM 2.5 & 72.1 & 17.0 & 5.2\\
+Moirai 2.0 & 84.7 & 31.3 & 12.3\\
+Chronos-2 & 86.8 & 22.9 & 8.1\\
+Chronos-Bolt & 92.3 & 44.2 & 20.8\\
+\midrule
+filter alone & -- & 65.0 & 35.4\\
+Burg + MDL & 0.0 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On series from the prior, the avoidable error of our transformers is close to that of the Bayes predictor (Table~\ref{tab:bayes}). The result is different on hard series (first column of Table~\ref{tab:onestep}). Our transformers fail on 23.9\% of them and the seven public models on 59--92\%, while Burg's method does not fail on any of the 2\,000. The result does not depend on the exact limit in the definition of a failure: the avoidable error of the seven public models exceeds not only the noise but ten times the noise on 26--79\% of these series (Table~\ref{tab:limits}). A longer context does not help (Appendix~\ref{app:further}).
+
+The cost of the failures becomes visible in comparison with the best possible forecast. At the first step the
+typical expected squared error of the public models is 3 to 147 times the smallest possible one. For our own transformers this factor is only 1.2. Their failures show where their precision ends, but they cost little in practice. The public models also overestimate their uncertainty: their 80\% intervals are 3 to 25 times as wide as they should be (Table~\ref{tab:quantiles}).
+
+\subsection{What Limits Them?}\label{sec:why}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{figs/scaling.pdf}
+\caption{\textbf{The error of a model hardly falls when the noise falls, and the filter moves the series to where this does not matter.} Relative error $D$ of the forecasts against the noise share $r$ of the input on 4\,000 AR series (medians). In the shaded region $D>r$ and the forecast fails. (a) Public models. (b) The same models on filtered inputs ($k=3$). (c)~Our networks, three training runs each, and our transformers on filtered inputs ($k=2$).
+Grey band: quartiles. Dashed: Burg's method.}
+\label{fig:scaling}
+\end{figure}
+
+\textbf{Limited relative precision.} For an estimator that uses the context well, the avoidable error is proportional to the noise. Estimating $p$ coefficients from $n$ samples
+costs about $(p/n)\sigma^2$ \citep{akaike1969}, so $D\approx(p/n)\,r$. Burg's method follows this line in Figure~\ref{fig:scaling}. The networks do not. The noise share in the figure falls by about six orders of magnitude, but the relative error of the public
+models changes by only one to two. Our transformers and LSTMs follow Burg's method down to a noise share of about $10^{-2}$. Below that their relative error stays between $2\cdot10^{-5}$ and $5\cdot10^{-5}$, which is about 0.5--0.7\% of the amplitude of the signal and far above
+the rounding error of 32-bit arithmetic.
+
+We define the \emph{resolution} $\rho$ of a model as the noise share at which its curve enters the shaded region. To measure it, we group simulated series by their noise share in steps of a quarter of a power of ten, take the median relative error in each group, and interpolate to the point where it equals the noise share. The resolution is $4\cdot10^{-5}$ for our transformers and LSTMs,
+$5\cdot10^{-4}$ for Toto~2.0, $7\cdot10^{-4}$ for Chronos-3, 0.00157 for TimesFM~2.5, 0.00196 for TiRex, 0.02 for Moirai~2.0 and Chronos-2, and 0.08 for Chronos-Bolt.
+
+\begin{figure}[t]
+\begin{minipage}[t]{0.485\textwidth}\vspace{0pt}
+\centering\includegraphics[width=\linewidth]{figs/training.pdf}
+\caption{Failures of our networks on 2\,000 hard series after changes to the training or the architecture, without and with the filter ($k=2$). One marker per training run. Dotted: the filter alone.}
+\label{fig:training}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}\vspace{0pt}
+\centering\includegraphics[width=\linewidth]{figs/size.pdf}
+\caption{Failures on 2\,000 hard series against model size, for 14 public models and for our transformers of three widths. Filter: $k=3$, ours $k=2$ (Table~\ref{tab:sizes}).}
+\label{fig:size}
+\end{minipage}
+\end{figure}
+
+\textbf{Other explanations.} We tested whether the failures have a simpler cause.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item \emph{Training.} Hard series are rare in the prior and could be neglected in training. Training twice as long, a loss that measures every error in units of the noise, and 15 times more hard series lower the failures of our transformers from 24\% to 18\% at best (Figure~\ref{fig:training}).
+\item \emph{Size.} From 4 million to 2.5 billion parameters the failures of Toto~2.0 fall from 77 to 50\%. This is about ten percentage points for every tenfold increase in size (Figure~\ref{fig:size}).
+\item \emph{Attention.} Softmax attention multiplies imprecisely \citep{liu2025}. But the LSTM fails as often as the transformer and mostly on the same series, and removing the softmax makes the result worse.
+\item \emph{Ignored directions.} In a series with little noise, some combinations of past samples hardly vary, and the networks tend to ignore them. This accounts for at most 28\% of the failures of any model (Appendix~\ref{app:gain}).
+\end{itemize}
+None of these explains most of the failures. The networks do not lack the information, and they do not lack the ability to use it, as the next section shows. What they lack is precision. All these networks have in common a continuous input in which small fluctuations stand next to large values, and such fluctuations can get lost \citep{yu2026}.
+
+\subsection{Does the Filter Repair the Failures?}\label{sec:repair}
+
+\textbf{First step.} If the precision is the limit, an input that needs less precision should remove the failures although the model stays the same. This is what we observe (Table~\ref{tab:onestep} and Figure~\ref{fig:intro}c). With three coefficients the failures of the public models fall
+from 59--92\% to 1--21\%. With two coefficients those of our transformers and LSTMs fall from more than 20\% to 0.1\%. The filter alone, used as a forecaster, still fails on 35\% of the series with three coefficients and on 65\% with two, so the network does contribute.
+The typical expected error of the public models falls from 3--147 to 1.03--1.17 times the smallest possible one. The models have not become more precise: at the same noise share their relative error on filtered inputs is 0.5 to 5 times that on unfiltered ones (Figure~\ref{fig:scaling}b).
+
+The filter must be fitted to the context: simple differencing, a filter with the fixed coefficient 1, leaves our transformers with more failures than no filter at all.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{figs/horizon.pdf}
+\caption{\textbf{The repair lasts for several steps.} Failures on 1\,000 hard series against the forecast horizon. Dashed: the filter without a gate. Dotted: the filter without a model.}
+\label{fig:horizon}
+\end{figure}
+
+\textbf{Several steps ahead.} Four steps ahead the failures of the public models on hard series fall from 25--71\% to 1--16\% (Figure~\ref{fig:horizon}). Further ahead the
+series becomes unpredictable, the best possible error grows, and the models fail less often even without a filter. Without the gate the filter would add failures there. With it the failures rise by less than 3 percentage points for every model, set and horizon.
+Slow oscillations are more difficult, since they contain up to four resonances and three coefficients cannot remove them all. Their failures at four steps fall from 27--78\% to 9--65\%.
+
+\subsection{Speech and Physical Signals}\label{sec:physical}
+
+Recorded signals are neither linear nor Gaussian, and their best possible forecast is not known. We therefore compare the squared error of the method with that of the same model without the filter.
+
+\textbf{Speech.} On read speech \citep{panayotov2015} at 16\,kHz the method lowers the typical squared error of the first step by 16--71\%. The mean squared error falls less, by 7--41\%. The median noise share of the windows is about 0.004. This is below the resolution of Chronos-Bolt, Chronos-2 and Moirai~2.0, and these three gain most (Table~\ref{tab:speechfull}). At 8\,kHz neighbouring samples
+are less similar and the gain is smaller. Later steps do not gain, because the gate is mostly closed there. The evidence from speech is weaker than that from the other signals. The criterion, an interval of the typical error ratio below 1, held in 10 of 15 cases. With the threshold $\tau=\rho$ only Chronos-Bolt keeps a clear gain. The windows are new, but the 40 speakers are those of the development.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{figs/physical.pdf}
+\caption{\textbf{The resolution of a model tells where the filter helps.} Squared error of the method relative to the unfiltered model on physical signals, for seven models and two sampling rates. (a)~First step (median of the ratios)
+against the noise share of the signal divided by the resolution of the model. The simulated systems at the full rate lie outside the panel, near $(10^{-8},10^{-5})$. (b)~Mean squared error over 64 steps, for each signal at the full (left) and a
+quarter of the sampling rate (right). Open: $\tau=0.3$; filled: $\tau=\rho$. Shaded: at most 5\% more.}
+\label{fig:physical}
+\end{figure}
+
+\textbf{A prediction for physical signals.} The diagnosis of Section~\ref{sec:why} can be tested on signals that played no role in the development. A model should profit from the filter where the noise share of the signal is below its resolution. We took pulse, breathing and electrocardiogram (ECG) of 53 patients
+\citep{pimentel2016,goldberger2000}, water levels at 83 tide gauges, ground motion at 59 seismic stations \citep{iu}
+and 222 simulated chaotic systems \citep{gilpin2021}, each at the full and at a quarter of the sampling rate. The noise share was estimated by Burg's method. This gives 84 pairs of a signal and a model. Before any forecast we wrote down the 49 pairs in which the filter should help.
+
+In 48 of the 49 pairs the typical error of the first step falls (Figure~\ref{fig:physical}a), by 15--99\% on the recorded signals. The prediction is not sharp in the other direction: the filter also helps in 9 of the 35 pairs without a prediction, all with a noise share within six times the resolution. The gain is larger the further the noise share lies below the resolution (rank correlation 0.86 [0.82, 0.88] over all 84 pairs). On the ECG, whose noise share is above every resolution, no gain
+was predicted and none was found (for EEG see Appendix~\ref{app:eeg}). \textbf{A number measured on simulated series thus tells in advance where a model needs help on a real signal.}
+
+\textbf{What the resolution adds.} The noise share alone, without the resolution, already orders the gains with a rank correlation of 0.79. It cannot tell the models apart, though. Within a single signal the noise share is the same for all models, and only the resolution can order them. In 7 of the 12 sets, a signal at one rate,
+the rank correlation between the resolution of the seven models and their gain is above 0.8. It is lower at the quarter rate of ground motion and of the simulated systems (0.67 and 0.57). In the remaining three there is nothing to order: on the ECG no model gains, and on the simulated systems at the full rate it removes nearly the whole error of every model (Table~\ref{tab:within}). One part of this
+agreement is to be expected, since a model with a coarse resolution makes larger errors and has more to gain. This analysis was added after the tests.
+
+The later steps did not meet our expectations. The error of steps 2--4 falls in only 27 of the 49 pairs, and over all 64 steps the mean squared error can even rise, in the worst case to 2.5 times that of the unfiltered model (TimesFM~2.5 on tides). In all, only two of the six criteria that we had fixed for these signals were met (Appendix~\ref{app:physical}).
+
+\subsection{Where the Filter Does Harm, and a Better Gate}\label{sec:gate}
+
+\textbf{Ordinary data.} Exchange rates, electricity, traffic and solar power \citep{lai2018} and the Numenta Anomaly Benchmark \citep{lavin2015} are mostly not nearly deterministic. Without a gate the filter
+raises the mean squared error over 96 steps in 34 of the 35 cases of the second round, up to 10-fold. With the gate at $\tau=0.3$ it stays between 0.98 and 1.04 times that of the unfiltered model (Figure~\ref{fig:ordinary}).
+
+\textbf{Physical signals.} On tides and breathing the same gate is not sufficient. It asks whether the series is predictable, but not whether the model needs help. Water levels remain predictable for hours, so the gate stays open. Several models forecast the later water levels well without the filter, and there the
+filter makes them worse. The diagnosis of Section~\ref{sec:why} suggests the better question: is the noise share of this step below the resolution of this model? This leads to the threshold $\tau=\rho$. On the data that we had already used, an increase of the error by 5\% can then be excluded in all 84 physical pairs (Figure~\ref{fig:physical}b) and in all 35 ordinary ones.
+
+\textbf{A test on new data.} Since the new threshold came from these data, they cannot confirm it. We fixed six criteria and then collected new data: breathing, ECG and blood pressure of 39 healthy subjects \citep{iyengar1996}, water levels at 96 other stations, ground motion at 34 stations of another
+network \citep{ii}, new parts of the simulated systems, five other ordinary data sets \citep{godahewa2021} and 3\,000 new AR series (Appendix~\ref{app:gatetest}). There are 119 pairs of data set and model. In 118 of them an increase of the mean squared error by 5\% can be excluded, against 91 with $\tau=0.3$. In 29 pairs
+the new gate never opens and no harm is possible. Of the other 90 it holds in 89, against 62 with $\tau=0.3$. The exception is Chronos-Bolt on breathing (1.08 [1.03, 1.15]).
+
+One of the six criteria was not met. Where the gate opens, the typical error of the first step should fall clearly in at least nine of ten pairs. It did so in 52 of the 61 pairs with enough data. In no pair did it clearly rise.
+
+\textbf{Which threshold to use.} This safety has a cost. With $\tau=\rho$, Toto~2.0 still fails on 14\% of the hard series, against 1\% with the more permissive gate, and most failures at the fourth step remain (Table~\ref{tab:gate}). The total error hardly changes either: over all 64 steps the mean squared error on the recorded signals is 0.95--1.08 times that of the unfiltered model, and in 135 of 140 pairs it changes by less than 1\% (Tables~\ref{tab:physical} and~\ref{tab:gatetest}). What this gate keeps is most of the gain at the first step on the physical signals. We recommend $\tau=\rho$ for a model that has to
+handle arbitrary series, and $\tau=0.3$ if the series are known to be nearly deterministic and only the next steps matter. 
+
+\subsection{Why Not Use the Classical Method?}\label{sec:burg}
+For AR processes Burg's method should be preferred. It fails on less than 1\% of the hard series at every horizon, and our method does not improve on it. The question is different for a system that has to handle many kinds of series. On ordinary data the error of Burg's
+method is up to 7.3 times that of the foundation models, so it cannot replace them. One can switch between the two: with Burg's method where the gate is open and the foundation model elsewhere, the error is about the same as with our method.
+On some recorded signals the filtered model is the better choice. On pulse, breathing and speech at 16\,kHz, Toto~2.0 and Chronos-3 with the filter have a smaller typical error at the first step than Burg's method. On ground motion and on the simulated systems at the full rate no filtered model beats it.
+
+The noise share can be estimated from the context alone and gives a warning in practice.
+
+\section{Related Work}\label{sec:related}
+\textbf{In-context prediction.} Transformers trained on synthetic tasks approximate good estimators
+\citep{garg2022,akyurek2023,bai2023} and Bayesian prediction \citep{muller2022}, and several papers ask which algorithm they
+implement \citep{vonoswald2023,fu2024}. Others study the limits. For AR processes, \citet{zhou2025} prove that linear self-attention cannot beat the best linear predictor. In the latest version of their paper they trace part of its error to the scale of the input, which attention has to estimate and compensate for. Our diagnosis is a different one. The noise share does not
+change with the scale of the input, all our simulated series have unit variance, instance normalisation, which they name as a remedy, is built into public models that fail here, and an LSTM without attention fails as often as a transformer. The distance to the Bayes estimator grows with the context \citep{joo2025}. For a prior-data fitted network on synthetic regression tasks, \citet{hulskamp2026} find that the gap to a Bayesian reference at intermediate context sizes comes almost entirely from tasks with little noise. The work closest to our diagnosis is that of \citet{liu2024,liu2025}. They find that transformers trained on least-squares problems stop at a squared error of about $10^{-5}$ even without
+noise, attribute this to softmax attention and propose other architectures. Our transformers stop at a similar level, but so do our LSTMs. We add a measure of precision that applies to any
+model that can be queried, and a repair that needs neither a new architecture nor training.
+
+\textbf{Tests of foundation models.} \citet{ghoroghchian2026} find that three foundation models forecast simple trends and periodic signals poorly. \citet{he2025} observe that frequencies with little energy are used poorly, and \citet{yu2026} that small-scale patterns get lost next to large ones, as we suspect in Section~\ref{sec:why}. Forecasts also react too weakly to dynamical parameters \citep{yang2026} and to known inputs \citep{won2026}, and neither TimesFM-3 nor classical methods win on all simulated processes \citep{ebrahim2026}. On chaotic systems \citet{zhang2025} find foundation models competitive with models trained for the task.
+We find that on densely sampled systems their errors at the first step are still many orders of magnitude larger than those of Burg's method.
+
+\textbf{Filtering before prediction.} Differencing is standard in time-series analysis \citep{boxjenkins}, and linear prediction in speech coding \citep{atal1971}. In
+spectral estimation a series is prewhitened to reduce the dynamic range of its spectrum \citep{blackman1958,percival1993}, which is close to our reason. \citet{marsden2025} prove that
+fixed polynomial filters make sequence prediction easier, \citet{han2026} train a foundation
+model with an additional filtered channel, and \citet{laglil2027} learn a reversible differencing together with the forecaster. \citet{khandaker2026} leave the model unchanged, as we do, and divide the input by a
+known daily or weekly profile. Our filter is computed from the context and needs no such knowledge.
+Others also leave a forecaster frozen and work on its input or output: \citet{liang2026} train small modules that correct both, and \citet{burger2026} fit a regression on covariates to the context and let a frozen model forecast the rest. Our filter has no trained part. It is fitted to the context as well, but to the past of the series itself, and it needs no covariates. Related ideas are to feed past errors back to a predictor
+(\citealp{huang2026}; Appendix~\ref{app:feedback}) and to fit a rescaled residual with a second network \citep{wang2024}.
+
+\section{Limitations}
+We tested 18 public models of five developers and our own networks, and other models may behave differently. The failures are established for linear Gaussian processes with one variable, where the best forecast is known. On recorded signals we can only show that the filter lowers the error, not how far the result is from the optimum. The improvement is limited to the first steps of highly predictable series.
+Predictive intervals were examined for the first step only, and two of the changes to the training were tested with one training run each. Finally, we do not know which part of a network limits its precision, so we cannot say how to
+build one without this limit.
+
+\section{Conclusion}
+The series that look easiest to forecast are the ones on which the neural forecasters we tested fail, although a classical method succeeds on them. What they lack is relative precision. Their error depends on the power of the input, while a good forecast would require it to follow the noise. A short filter that is fitted to the context
+raises the noise share of the input and repairs most failures at the first steps. The precision of a model can be measured on simulated series and tells where the filter helps. We suggest that it be reported together with the average accuracy. Average accuracy tells how good a model is on the series that were tested. The resolution tells how predictable a series may become before the model stops keeping up with it.
+
+\section*{Broader Impact Statement}
+
+This paper aims to make the forecasts of machine-learning models more reliable, and to show where they are not. Part of the evaluation uses recordings of patients and volunteers. They come from public databases, and we
+collected no data from people ourselves. We measure forecast errors on these signals and make no statement about health. The repair lowers the error of the first steps and can raise that of later ones, so it should not be used
+for medical monitoring or other decisions about safety without a test for that purpose.
+
+\section*{Use of Large Language Models}
+
+The authors set the direction of this research, decided which experiments to run, ran the model training and the forecasts, and reviewed the code, the proofs, the references and the text.
+Under their direction, large language models (Claude, GPT, DeepSeek and GLM) were used as assistive tools, for support with coding, data analysis, visualisation and literature search,
+with the development of ideas, experiments and proofs, and with the drafting and editing of the text. The main results were recomputed with separate code, and the references were checked against bibliographic databases. The authors take full responsibility for the content.
+
+\bibliographystyle{tmlr}
+
+\bibliography{refs}
+
+\clearpage
+\appendix
+
+\section{Method, Protocol and Data}\label{app:details}
+
+\textbf{Code.} \codewhere{} the code, the configurations of all training runs, the criteria as they were fixed before the forecasts, the result files, and the script that compares the numbers in this paper with them.
+
+\textbf{Models and software.} \texttt{amazon/chronos-bolt-base}, \texttt{amazon/chronos-2} and \texttt{amazon/chronos-3-base} with chronos-forecasting 3.0.0, and
+\texttt{google/timesfm-2.5-200m-pytorch} with timesfm 3.0.2, \texttt{Datadog/Toto-2.0-313m} with toto-2 2.0.0,
+\texttt{Salesforce/moirai-2.0-R-small} with uni2ts 2.0.0 and \texttt{NX-AI/TiRex} with tirex-ts 1.4.2, in 32-bit precision on one GPU. The other sizes are \texttt{amazon/chronos-bolt-\{tiny,mini,small\}}, \texttt{amazon/chronos-3-\{tiny,mini,small,large\}} and \texttt{Datadog/Toto-2.0-\{4m,22m,1B,2.5B\}}. Chronos-3 can share information between the series of a batch, which we switch off.
+Toto~2.0 reads whole patches; where a filter makes the context shorter, we fill the first patch with masked samples. The forecast is the 0.5 quantile. The input scaling built into each model stays on. 
+
+\textbf{Filter.} Burg's method gives $c_1,\dots,c_k$ from the whole context. The first $k$ samples are used up, so the model sees $n-k$
+values of $e/s$.  Contexts of ordinary data are centred before filtering and the mean is added back.
+
+\textbf{Simulated series.} Each round has 1\,000 hard series, 1\,000 series from the prior and 1\,000 slow oscillations, with contexts of 256 samples and horizons up to 64. In the second round we left out slow oscillations that double precision
+cannot represent ($\sigma^2<10^{-9}$, or a process variance that misses 1 by more than 1\%). One series of the first round had such a wrong scale; leaving it out changes no result.
+
+\textbf{Ordinary data.} Contexts of 512 and horizons of 96 samples. Exchange rates (all 8 channels), electricity, traffic and solar power (40 evenly spaced channels each) are standardised by the first 60\% of each file. The first
+round forecasts within the last 20\% of each file, with 40 windows per channel for exchange rates and 15 otherwise, and the second round between 60 and 80\%, with as many. From NAB we take the 47 recorded series, 20 forecasts each after the first 40\% of a series.
+
+\textbf{Speech.} LibriSpeech dev-clean, 40 speakers. Windows are cut from the recordings without overlap, and pauses are dropped by an energy threshold. The context has 192 samples. The first round
+has 800 windows at each of 8 and 16\,kHz, and the second round the 400 that were left. The speakers are the same as in development, the windows are not. Table~\ref{tab:speechfull} pools both rounds with the final method; the added models have the windows of the second round only. The criteria were judged for each round alone.
+Each window is standardised by the mean and the standard deviation of its context. In our first evaluation the 64 samples after the context had entered these two numbers. We noticed this after the tests, computed all forecasts on speech again and judged criterion 5 again. All numbers on speech in this paper come from the
+corrected forecasts. The typical errors in Table~\ref{tab:speechfull} changed by at most 0.02, and criterion 5 holds in 10 instead of 11 of 15 cases.
+By Burg's estimate the median noise share of the windows is 0.004 at 16\,kHz and 0.02 at 8\,kHz. The mean squared error falls less than the typical one, by 7--41\% at 16\,kHz and by up to 24\% at 8\,kHz, where that of three models does not fall. In some models the filtered
+80\% intervals are too narrow and contain only 71--81\% of the values.
+
+\textbf{The example of Figure~\ref{fig:intro}a.} Among the hard series of the second round we keep those whose strongest period is at least 12 samples, so that the
+eye can follow the series, and whose gate is open for eight steps. From these 200 series we show the one whose errors with and without the filter are closest to the medians of the group.
+
+\subsection{Criteria of the First Two Rounds}\label{app:protocol}
+All intervals are paired 95\% bootstrap intervals over series, channels or speakers. The method has $k=3$.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item On hard series, at 1, 2 and 4 steps, the share of failures is below that of the unfiltered model and below that of the filter alone, for each of the four models.
+\item The same on slow oscillations for Chronos-2, Chronos-3 and TimesFM. Earlier results gave no reason to expect it of Chronos-Bolt, which is reported.
+\item On all three simulated sets, at 1, 2, 4, 8, 16, 32 and 64 steps, the interval of the change in failures against the unfiltered model stays below 3 percentage points, for each model.
+\item On each ordinary data set the interval of the ratio of mean squared errors over all steps stays below 1.05, for each model.
+\item On speech the interval of the median ratio of squared errors at the first step stays below 1, for each model. First round: at 8 and 16\,kHz. Second round: at 16\,kHz only,
+since the first round had left little to expect of Chronos-3 at 8\,kHz; 8\,kHz is reported.
+\end{enumerate}
+Criteria 1--3 concern simulated series. They held in all 53 cases. Criterion 4 held in 47 of 51 cases and
+criterion 5 in 10 of 15 (Table~\ref{tab:criteria}).
+
+\begin{table}[h]
+\caption{The five criteria for simulated, ordinary and speech data, and the number of cases (models, or models times data sets) in which they held. Added: three further models on the data of the second round. All refer to 95\% intervals.}
+\label{tab:criteria}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.62\textwidth}ccc@{}}
+\toprule
+Criterion & 1st round & 2nd round & added\\
+\midrule
+1. Hard series, 1, 2 and 4 steps ahead: fewer failures than the model and than the filter alone & 4 of 4 & 4 of 4 & 3 of 3\\
+2. The same on slow oscillations (without Chronos-Bolt) & 3 of 3 & 3 of 3 & 3 of 3\\
+3. Simulated series, any horizon: failures rise by less than 3 points & 12 of 12 & 12 of 12 & 9 of 9\\
+4. Ordinary data: mean squared error rises by less than 5\% & 15 of 16 & 19 of 20 & 13 of 15\\
+5. Speech, first step: smaller typical error & 6 of 8 & 3 of 4 & 1 of 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For Toto~2.0, TiRex and Moirai~2.0 the criteria are those of the second round, with criterion 2 for all three. On the data of the first round these models were run on the hard series and the prior only, to have 2\,000 series each for the one-step results.
+The criteria, the code of the method and that of the analysis were committed to version control before the forecasts of the respective round were computed. For the guard, limits from 4 to 8 gave the same picture on the data of the first round.
+
+\textbf{Cases that missed.} Criterion 4: in the first round the ratio was 0.97--1.01 in 15 of 16 cases; the exception is Chronos-2 on exchange rates (1.19 [0.94, 1.65]), due to one of 320 contexts, which ended just after a jump. In the second round Chronos-Bolt (1.03 [0.99, 1.08]) and Moirai~2.0 (1.03 [0.97, 1.10]) missed it on
+exchange rates, and Moirai~2.0 on solar power (1.04 [1.03, 1.06]). Criterion 5: Chronos-3 and TimesFM at 8\,kHz in the first round, Chronos-3 at 16\,kHz in the second, and Toto~2.0 and TiRex at 16\,kHz, each because the interval ended at 1.00.
+
+\subsection{Physical Signals}\label{app:physical}
+\textbf{Data.} Pulse (photoplethysmogram), breathing (impedance) and lead II of the ECG at 125\,Hz, 8 minutes of each of the 53 intensive-care patients of the BIDMC data set. Water levels every 6 minutes in January 2026 at 83 stations of the
+NOAA Center for Operational Oceanographic Products and Services. Vertical ground velocity (channel BHZ, location 00) at 59 stations of the network IU on 1 September 2026, 12:00--13:00 UTC. One coordinate of 222 flows of the collection \texttt{dysts} from
+their stored initial conditions, with 100 samples per dominant period and no noise. We take 8 windows per patient or station and 2 per system. A forecast starts at the same instant for both rates; its context is the last 512 samples, or the last 512 of every fourth sample, and its
+horizon the next 64 of the same rate. A window is dropped if a sample is missing or if more than half of the steps in one of its contexts are exactly zero. This leaves 424 windows of pulse and ECG, 361 of breathing (49 patients), 664 of tides, 472 of ground motion and 444 of the systems.
+Contexts are scaled to mean 0 and variance 1. The noise share is the mean squared residual of Burg's method (orders up to 24, MDL), and the median over the windows is compared with the resolution. The closest decision is that for tides at a quarter of the rate. Their noise share of 0.00161 lies between the resolutions of TimesFM~2.5 (0.00157) and TiRex (0.00196), so a gain is predicted for TiRex and not for TimesFM~2.5. Intervals resample patients, stations or systems.
+
+\textbf{Criteria.} Typical errors are medians of ratios of squared errors. A pair is \emph{predicted} if the noise share lies below the resolution. Because some of so many cases miss by chance, criteria 1--5 count as met if at least nine of ten cases hold.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item Predicted pairs, first step: the typical error of the unfiltered model is larger than that of Burg's method. \emph{43 of 49, not met.}
+\item Predicted pairs, first step: the typical error of the method is smaller than that of the unfiltered model. \emph{48 of 49, met.}
+\item The same for the mean squared error of steps 2--4. \emph{27 of 49, not met.}
+\item All pairs: the interval of the ratio of mean squared errors over 64 steps stays below 1.05. \emph{58 of 84, not met.}
+\item Each signal with a predicted pair: the gain at the first step, averaged over the models, is larger at the full rate than at a quarter of it. \emph{4 of 5, not met} (tides: ratio 0.92 [0.81, 1.08]).
+\item Over all pairs, the gain at the first step rises with the ratio of resolution to noise share. \emph{Met} (0.86 [0.82, 0.88]).
+\end{enumerate}
+The data, the predicted pairs and the code of the analysis were committed before the forecasts. At that point criterion 5 was limited to signals with a predicted pair, which leaves out the ECG. The pairs that missed criterion 1 have a noise share within a factor of 5 of the resolution. The comparison with the filter alone, whose typical error at the first step is larger than that of the method in 44 of the 49 predicted pairs, was added afterwards.
+Tables~\ref{tab:physical} and~\ref{tab:gate} give all results.
+
+\subsection{The Test of the Gate}\label{app:gatetest}
+\textbf{Data.} Respiration, ECG and blood pressure at 250\,Hz of healthy subjects at rest, two hours each (Fantasia database). 39 of its 40 subjects have usable windows, and 19 have blood pressure. Water levels in July 2025 at 96 stations of the same service that were not used before. Vertical ground velocity on 10 June 2026, 00:00--01:00 UTC, at 34 stations of the network II.
+The second coordinate of 221 of the simulated systems, 80 periods later. Windows, rates and the criterion for dropping windows are those of Appendix~\ref{app:physical}. Five data sets of the Monash archive, with contexts of 512 and horizons of 96 samples: pedestrian counts, air quality, weather, wind power and electricity demand. We take 40 evenly spaced series
+with 15 forecasts each in the last 40\% of the series, or, where there are fewer than 20 series (weather and demand), all of them at 40 times, and then resample the times. Windows with missing samples are dropped, which leaves only 19 windows of air quality. There the gate never opens. Without this set the counts of criteria 1 and 2 are 111 and 107 of 112, and criteria 3--6 do not change.
+Three times 1\,000 new AR series, drawn as before.
+
+\textbf{Criteria.} The thresholds are the resolutions of Section~\ref{sec:why}, and nothing was estimated from the new data. Sources, criteria and code were committed before the download, and the inputs of the models with their checksums before the first forecast. Criteria 1--3 concern the 17 real or simulated sets, six signals at two rates and five ordinary sets.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item The interval of the ratio of mean squared errors over all steps, method over unfiltered model, stays below 1.05 in at least 19 of 20 pairs. \emph{118 of 119, met.}
+\item The same for the first four steps in at least 9 of 10 pairs. \emph{114 of 119, met.}
+\item Over the windows in which the gate is open at the first step, the interval of the median ratio of squared errors at that step lies below 1. Judged where such windows come from at least 20 subjects, stations, systems, series or times, and met if at least 9 of 10 pairs hold. \emph{52 of 61, not met.} In 7 of the other 9 the ratio is below 1, and no interval lies above 1.
+\item On hard series, prior and slow oscillations the failures rise by less than 1 point at every horizon, for each model. \emph{21 of 21, met.}
+\item On hard series the failures at the first step fall for each model. \emph{7 of 7, met.}
+\item The test can fail: the gate at 0.3 misses criterion 1 in at least 5 pairs, and in more than the gate at the resolution. \emph{28 pairs, met.}
+\end{enumerate}
+Table~\ref{tab:gatetest} gives the results by data set. That the gate never opens in 29 pairs was counted afterwards.
+
+\section{Further Results}\label{app:further}
+
+\subsection{Simulated Series}
+\textbf{Series from the prior.} On 3\,000 series from the prior and with a context of only 16 samples, the median avoidable error of our main
+model is 1.19 times that of the Bayes predictor, against 2.61 times for Burg's method. With 256 samples the ratio is 1.65 for the
+transformer, 1.40 for the LSTM and 1.61 for Burg (Table~\ref{tab:bayes}).
+
+\textbf{Hard series.} The three training runs of our main model fail on 22.3, 22.9 and 26.5\% of the hard series. On 500 other hard series,
+four of the public models failed as often with 1\,024 samples (60--93\%) as with 256 (61--92\%). Four steps ahead the expected squared error of the public models is typically still 1.3--4.4 times the smallest possible one, and with the method 1.06--1.15 times (medians, Table~\ref{tab:cost}). Without a gate, filtered Chronos-Bolt fails on 12\% of hard series at 64 steps, against 3\% without a filter. Tables~\ref{tab:horizonfull} and~\ref{tab:horizonnew} give the failures at all horizons.
+
+\textbf{Other limits for a failure.} A forecast fails if its avoidable error is larger than the noise. Table~\ref{tab:limits} repeats the count for errors larger than two and ten times the noise.
+
+\begin{table}[h]
+\caption{Hard series (\%) on which the avoidable error at the first step exceeds the noise variance ($D>r$), twice and ten times this value. Method: $\tau=0.3$, $k=3$, ours $k=2$ (mean of three training runs).}
+\label{tab:limits}
+\centering\small
+\input{tables/limits}
+\end{table}
+
+\textbf{Slope.} In Figure~\ref{fig:scaling} the error of Burg's method has a slope of 0.89 on double-logarithmic axes. The slopes of the public models are 0.05 to 0.39.
+
+\textbf{Quantiles.} On the hard series the 80\% intervals of the public models contain the next value in 78--97\% of cases, but they are typically
+3 to 25 times as wide as those of the best possible forecast. With the method they are 1.03--1.23 times as wide as the ideal ones and contain the next value in 77--84\% of cases. On speech the quantile loss at 16\,kHz falls by 5--43\% (Table~\ref{tab:quantiles}).
+
+\textbf{Changes to the training.} Training twice as long
+changes little (21.1\%, against 22.3\% for the same seed). A scale-free loss, which measures the error of every series in units of its noise and has no cap,
+does not help, even in 32-bit precision (27.0\%). Drawing a quarter of the training series from the hard ones, 15 times their share, lowers the failures by 3.8 points
+[1.2, 6.7], and combined with the scale-free loss by 6.3 points [3.5, 9.4], to 17.7\%, at the price of larger errors on the rest of the prior (Table~\ref{tab:bayes}).
+
+\textbf{Size.} From 25 million to 1.5 billion parameters the failures of Chronos-3 fall
+from 78 to 58\%. Chronos-Bolt stays at 92--95\%. With the filter the smallest model of each family
+fails on 5, 8 and 27\% of the series, far less often than the largest without it. In our networks, from a quarter of the main width to half and all of it the failures fall from 48.6 to 32.8 and 23.9\%.
+
+\textbf{Architecture.} The LSTM fails on 17.4, 24.3 and 20.5\% of the hard series ($-3.2$ points $[-7.3,0.8]$ against the transformer). The failures of an
+LSTM and a transformer correlate by 0.47, as much as those of two transformers. Attention without softmax is less accurate on all series and fails on 66.1\% of the hard ones. With the filter ($k=2$) all our transformers with softmax fail on at most 2.2\% of
+the hard series, the LSTMs on at most 0.1\% and the networks without softmax on 6.4--9.6\%. Differencing, a filter with the fixed coefficient 1, leaves our transformers with 28--34\% failures.
+
+\subsection{Ordinary Data, Speech and Physical Signals}
+\textbf{Ordinary data.} Where the gate is open, the filter is not free. Over the first four steps of the
+second round the method with $\tau=0.3$ changes the mean squared error on exchange rates by $-14$ to $+1$\%, but raises it by 2--14\% on electricity and traffic and by 3--23\% on solar power (Tables~\ref{tab:firststeps} and~\ref{tab:ordinarynew}). Switching between Burg's method where this gate is open and the unfiltered model elsewhere gives 0.97--1.04 times the error of the unfiltered model.
+
+\textbf{Speech.} At 8\,kHz the gain at the first step is 0--39\%, and only one interval excludes no change.
+
+\textbf{Physical signals.} On the simulated systems at the full rate the error of the first step falls by a factor of about $10^5$. The errors of the unfiltered models there are $10^7$ to $4\cdot10^8$ times those of Burg's method. From step 17 on, four of the models have only about 0.3 times
+the squared error of Burg's method on tides without the filter. On pulse and breathing the typical error of Toto~2.0 and Chronos-3 at the first step is 0.45--0.77 times that of Burg's method.
+
+\begin{table}[h]
+\caption{Does the resolution order the models within one signal? Rank correlation between the resolution of the seven models and their gain at the first step ($\tau=0.3$). Positive: models with a coarser resolution gain more. On the ECG at a quarter of the rate no model gains.}
+\label{tab:within}
+\centering\small
+\input{tables/within}
+\end{table}
+
+\textbf{Cost of the second gate.} With $\tau=\rho$, 36 of the 48 gains at the first step on physical signals remain clear. On speech only Chronos-Bolt keeps a clear gain (Table~\ref{tab:gate}).
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.5\textwidth]{figs/ordinary.pdf}
+\caption{Ordinary data: mean squared error over 96 steps relative to the unfiltered model, with the gate at $\tau=0.3$ (filled) and without a gate (open), on the data of the second round. Lines: 95\% intervals, channels resampled.}
+\label{fig:ordinary}
+\end{figure}
+
+\subsection{Tables}\label{app:full}
+Tables~\ref{tab:horizonfull}--\ref{tab:quantiles} belong to the simulated series and the quantile forecasts, Tables~\ref{tab:ordinaryfull}--\ref{tab:ordinarynew} to the ordinary data, Table~\ref{tab:speechfull} to speech, Table~\ref{tab:physical} to the physical signals, Tables~\ref{tab:gate} and~\ref{tab:gatetest} to the gate, and Table~\ref{tab:sizes} to the models of different size.
+
+\begin{table}[h]
+\caption{Failures (\%) by forecast horizon in both rounds (1\,000 series per set and round). The first round had no guard, and on these series the guard never acted in the second.}
+\label{tab:horizonfull}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\input{tables/horizon}
+\end{table}
+
+\begin{table}[h]
+\caption{Failures (\%) by forecast horizon for the models added after the second round, on its data (1\,000 series per set).}
+\label{tab:horizonnew}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\input{tables/horizon_new}
+\end{table}
+
+\begin{table}[h]
+\caption{What failures cost: expected squared error on the 2\,000 hard series, unavoidable noise included, relative to that of the best possible forecast. Medians over series. Our networks forecast one step (mean
+of three seeds, $k=2$).}
+\label{tab:cost}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/cost}
+\end{table}
+
+\begin{table}[h]
+\caption{Quantile forecasts of the first step. Loss: expected quantile loss at the levels $0.1,\dots,0.9$ relative to that of the true quantiles (median over series). Width: of the interval between the 0.1 and 0.9 quantiles, relative to the true one
+(median over series). Coverage: how often this interval contains the next value (nominal 80\%). Hard series: from the true conditional distribution. Speech: from the 400 recorded values, with 95\% intervals over speakers.}
+\label{tab:quantiles}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/quantiles}
+\end{table}
+
+
+\begin{table}[h]
+\caption{Ordinary data: mean squared error over 96 steps relative to the unfiltered model, 95\% intervals (channels resampled). The first round had no guard and no NAB data. Most intervals of the method on solar power lie slightly above 1: there the
+filter has a small but systematic cost of 1--2\%.}
+\label{tab:ordinaryfull}
+\centering\footnotesize
+\input{tables/ordinary}
+\end{table}
+
+\begin{table}[h]
+\caption{Ordinary data, first four steps only: mean squared error of the method relative to the unfiltered model, 95\% intervals (channels resampled). The first round had no guard; its value of 8.34 comes from the one context that ended just after a jump. The gate is open on 36\% of all 96 steps on exchange rates, 9\% on solar power and 1--2\% on the other three. This analysis was added
+after both rounds; criterion 4 concerns all 96 steps.}
+\label{tab:firststeps}
+\centering\footnotesize
+\input{tables/first_steps}
+\end{table}
+
+\begin{table}[h]
+\caption{Ordinary data, models added after the second round, on its data: mean squared error relative to the unfiltered model, 95\% intervals (channels resampled).}
+\label{tab:ordinarynew}
+\centering\footnotesize
+\input{tables/ordinary_new}
+\end{table}
+
+\begin{table}[h]
+\caption{Speech in full, one step ahead: squared error of the method relative to the unfiltered model and to Burg's method. 95\% intervals (40 speakers resampled).}
+\label{tab:speechfull}
+\centering\footnotesize
+\input{tables/speech}
+\end{table}
+
+\begin{table}[p]
+\caption{Physical signals: squared error of the method relative to the unfiltered model. Underlined: pairs in which the diagnosis predicts a gain at the first step. Bold: the 95\% interval lies below 1. $^\dagger$The interval reaches 1.05 or more. The last block replaces the gate at 0.3
+by the gate at the resolution of the model (Section~\ref{sec:gate}).}
+\label{tab:physical}
+\centering\footnotesize\setlength{\tabcolsep}{3.1pt}
+\input{tables/physical}
+\end{table}
+
+\begin{table}[h]
+\caption{The gate at 0.3 and the gate at the resolution of the model (res.). Hard series: failures (\%) without a filter and with either gate, 2\,000 series. Speech, second round: median ratio of squared errors to the unfiltered model with 95\% intervals. Ordinary data, second round: range over the five data sets of the ratio of mean squared errors.}
+\label{tab:gate}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\input{tables/gate}
+\end{table}
+
+\begin{table}[h]
+\caption{The test of the gate on new data. Mean squared error of the method relative to the unfiltered model: range over the seven models, and the number of models for which an increase of 5\% can be excluded. Units: subjects, stations, systems, series or times. First step, where open: models with a clear gain, among those whose gate at the resolution is open in windows of at least 20 units (--: none).}
+\label{tab:gatetest}
+\centering\footnotesize\setlength{\tabcolsep}{2.9pt}
+\input{tables/gate_test}
+\end{table}
+
+\begin{table}[h]
+\caption{Public models of different size on the 2\,000 hard series, one step ahead. Resolution: the noise share at which the typical forecast fails. Cost: expected squared error, unavoidable noise included, relative to the smallest possible one (median).}
+\label{tab:sizes}
+\centering\footnotesize
+\input{tables/sizes}
+\end{table}
+
+\FloatBarrier
+\section{The Bayes Predictor}\label{app:bayes}
+For a loss that weights each series by $g$, the optimal in-context prediction is $\E[g\,x_{n+1}\mid x_{\le n}]/\E[g\mid x_{\le n}]$. We use $g=1/\sigma^2$, which
+is optimal for the avoidable error in units of the noise. For each order, and each sign of the real pole, we integrate over the poles by importance sampling in
+logit coordinates with the exact stationary Gaussian likelihood of the whole context. Proposals are mixtures of multivariate $t$ distributions
+at modes found by Newton steps from Burg's fit and from the modes of lower orders, made symmetric under relabelling of pole pairs, with three adaptive stages.
+The likelihood agrees with a dense Gaussian density, and the predictor with grid quadrature for a prior of orders 1--2 (median difference 0.1\% of $\sigma$).
+A second independent run on 1\,053 series puts the Monte Carlo error at a median of 0.5--1.1\% of $\sigma$. At every context length the Bayes predictor beats every
+other predictor on the loss for which it is optimal, with intervals that exclude zero.
+
+\section{Our Networks}\label{app:training}
+Decoders with learned positions, 8 heads and an MLP of four times the width, trained on batches of 64 fresh series of up to 257 samples with AdamW
+(learning rate $3\cdot10^{-4}$, 1\,000 warm-up steps, cosine decay to a tenth, weight decay 0.01, $\beta=(0.9,0.95)$, gradient norm clipped at 1) in
+16-bit mixed precision (bfloat16) and evaluated in 32-bit precision. The input is the raw series, one sample per token.
+The scale-free loss is the mean over series and over the context blocks $[1,8)$, $[8,32)$, $[32,128)$ and $[128,256]$ of
+$\log(\text{mean squared error in the block}/\sigma^2+10^{-6})$. We train it in 32-bit precision, and in 16-bit precision where it is combined with more hard series. The networks with more hard series draw a quarter of each batch from the hard series. One training run took between
+half an hour and 15 hours on a single GPU, depending on the GPU and the precision.
+
+\textbf{Controls for the architecture.} Both have the size of the main model (19.05 and 19.06 million parameters) and its data, loss, steps and optimiser. In the network without softmax the attention output at position $t$ is the mean over $j\le t$ of
+$(q_t^\top k_j/\sqrt{d})\,v_j$, with 8 heads and all else unchanged. The LSTM keeps the residual blocks and the MLPs and has an LSTM with 284 cells in place of each attention layer, with its forget gates open at the start.
+
+\textbf{A wider network.} On another 54 hard series two networks of twice the width, trained for 120\,000 steps, fail as often (18.5\% each) as the main model trained as long.
+
+\begin{table}[h]
+\caption{Median avoidable error relative to the Bayes predictor on 3\,000 series from the prior (mean over seeds), by context length $n$.}
+\label{tab:bayes}
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+ & seeds & $n=16$ & $n=64$ & $n=256$\\
+\midrule
+width 128 & 3 & 1.44 & 1.79 & 3.49\\
+width 256 & 3 & 1.24 & 1.40 & 2.04\\
+width 512 (main) & 3 & 1.19 & 1.21 & 1.65\\
+width 512, 120\,000 steps & 1 & 1.11 & 1.15 & 1.44\\
+width 512, scale-free loss, 32 bit & 1 & 1.18 & 1.24 & 1.72\\
+width 512, 15 times more hard series & 3 & 1.30 & 1.35 & 1.92\\
+the same with the scale-free loss & 3 & 1.20 & 1.39 & 2.14\\
+width 1024, 120\,000 steps & 2 & 1.11 & 1.16 & 1.37\\
+width 512, attention without softmax & 3 & 1.41 & 2.05 & 7.49\\
+LSTM, same size & 3 & 1.11 & 1.20 & 1.40\\
+Burg + MDL & -- & 2.61 & 1.74 & 1.61\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Directions of Low Variance}\label{app:gain}
+In a series with little noise some combinations of recent
+samples hardly vary. The best forecast still depends on them, and with large weights, precisely because they
+vary so little. The networks tend to overlook them: along directions with a variance below $10^{-5}$ the public models use $-0.02$ to 0.18 times the right weight, against 0.98 for
+Burg's method. This explains only a minority of the failures. Removing the error along all directions with a variance below $10^{-2}$ cures at most 28\% of the failures of any model.
+The rest of the error is spread over directions that the models use
+with almost the right weight and over a part, 28--51\%, that changes from position to position. This appendix gives the details.
+
+\begin{proposition}\label{prop:weak}
+Let $\Gamma$ be the covariance of $m$ consecutive samples of an AR($p$) process with unit variance and $m\ge p+1$. Its smallest eigenvalue is at most
+$\sigma^2/(1+\sum_k a_k^2)$ and its largest is at least $1$.
+\end{proposition}
+\begin{proof}
+Take $b=(1,-a_1,\dots,-a_p,0,\dots,0)$. Then $b^\top\Gamma b$ is the variance of $v_t$, which is $\sigma^2$, and
+$\lambda_{\min}\le b^\top\Gamma b/\lVert b\rVert^2$. The trace of $\Gamma$ is $m$, so the mean eigenvalue is 1.
+\end{proof}
+
+\textbf{Measurement.} Let $z$ hold the last $m=8$ samples and $\Gamma$ their covariance, with eigenvectors $u_i$ and eigenvalues $\lambda_i$. The best forecast is $\mu=w^\top z$. The forecasts at 192 consecutive positions of a series are regressed on $z$, which gives an effective filter $\hat w$. The
+\emph{gain} $g_i=\hat w^\top u_i/w^\top u_i$ is 1 if a direction is used correctly and 0 if it is ignored. A wrong gain adds $(g_i-1)^2(w^\top u_i)^2\lambda_i$ to the squared error, and this is small when $\lambda_i$ is.
+We measured our transformers and the first four public models. For the public models the context is a sliding window of 256 samples, for our networks the growing prefix of 64 to 255
+samples. The gains in Figure~\ref{fig:gain}a are medians over directions with $|w^\top u_i|>0.1$: 200 hard series for the public models and 300 for ours. Burg's method with order 8 on the same contexts is the control. For Figure~\ref{fig:gain}b the error
+is split into the parts along three groups of directions and the residual of the regression, and the shares are averaged over the same 200 hard series for all models. Table~\ref{tab:cutoffs} repeats
+the split for other cutoffs.
+
+\textbf{Result.} All models lose the directions of small variance (Figure~\ref{fig:gain}a). Directions with a variance below $10^{-4}$ hold 2--24\% of the squared error in the public models and 25\% in ours (Figure~\ref{fig:gain}b). Removing this part lowers the share of failing series, those whose avoidable
+error exceeds $\sigma^2$ on average over the 192 positions, from 89--100\% to 83--100\% in the public models and from 31 to 24\% in ours.
+
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.86\textwidth]{figs/gain.pdf}
+\caption{Our transformers and the first four public models. (a) Median gain on hard series by the variance of an input
+direction. (b) Composition of the squared error on
+200 hard series: directions of small, medium and large variance, and the part of the forecast that no fixed filter describes.}
+\label{fig:gain}
+\end{figure}
+
+\begin{table}[h]
+\caption{What the directions of low variance account for. Left: mean share of the squared error (\%) along directions with $\lambda_i$ below a cutoff. Right: series (\%) whose avoidable error, averaged over 192 positions, exceeds
+$\sigma^2$, with the whole error and after the part below the cutoff is removed. 200 hard series; our networks: mean of three seeds.}
+\label{tab:cutoffs}
+\centering\small
+\input{tables/cutoffs}
+\end{table}
+
+\textbf{Size decides, not importance.} One might expect a trained network to drop only what does not matter. Figure~\ref{fig:importance} rules this out for our
+networks. At a given variance the gain does not rise with the importance of the direction, $w_i^2\lambda_i/\sigma^2$ with $w_i=w^\top u_i$, which is the error in units of the noise that ignoring it
+would cause.
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.5\textwidth]{figs/importance.pdf}
+\caption{Median gain of our main networks (three seeds, 1\,100 series at all noise levels) by the variance of a direction and by its importance for the forecast. The gain changes
+from row to row, not from column to column. Cells with fewer than 10 directions are empty.}
+\label{fig:importance}
+\end{figure}
+
+\FloatBarrier
+\section{Feeding Back Past Errors}\label{app:feedback}
+We also trained a network that does something similar to filtering by itself. It has the same depth and width, but a first forecast is read out after layer 3. Its past
+one-step errors, rescaled to unit size, are fed back, and layers 4--6 predict what is left. A control has the same layers, readouts and losses but is
+not shown the errors. On 540 hard series at $n=256$, feedback fails on 18.5, 14.4 and 23.7\% (three seeds) and the control on 25.4, 30.2 and 39.3\% (difference $-12.7$ points $[-21.2,-4.6]$). The main model fails on 22.8, 23.9 and 22.8\% of these series, and the
+advantage over it is not clear ($-4.3$ $[-9.3,0.7]$). Feedback inside the network thus helps much less than filtering the input of a frozen one.
+
+\section{EEG}\label{app:eeg}
+On resting EEG \citep{schalk2004,goldberger2000} Burg's method estimates a median noise share of about 0.2. This is above the resolution of all models, so by our diagnosis the filter should change little. Except for Chronos-Bolt, the least precise model, it changes nothing that the intervals resolve (Table~\ref{tab:eeg}). This experiment belongs to development and used no gate.
+\begin{table}[h]
+\caption{Resting EEG, 20 subjects, 400 windows per condition, $n=256$, $k=3$, no gate: median ratio of squared errors, one step ahead, to those of the same model without the filter.}
+\label{tab:eeg}
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & eyes open & eyes closed\\
+\midrule
+Chronos-3 & 1.03 [0.96, 1.09] & 1.04 [0.97, 1.14]\\
+TimesFM 2.5 & 0.99 [0.94, 1.04] & 0.94 [0.86, 1.04]\\
+Chronos-2 & 0.99 [0.91, 1.08] & 1.03 [0.85, 1.16]\\
+Chronos-Bolt & 0.85 [0.79, 0.94] & 0.90 [0.82, 1.01]\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

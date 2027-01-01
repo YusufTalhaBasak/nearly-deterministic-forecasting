@@ -1,0 +1,178 @@
+{
+ "Toto 2.0": {
+  "models": {
+   "toto-2-4m": {
+    "parameters (M)": 4.0,
+    "resolution": 0.0047421316068784695,
+    "failures k=0": 77.2,
+    "failures k=2": 17.45,
+    "failures k=3": 5.1499999999999995,
+    "total over best k=0": 9.698409600332749,
+    "total over best k=2": 1.1520290032774207,
+    "total over best k=3": 1.062991499985447
+   },
+   "toto-2-22m": {
+    "parameters (M)": 22.0,
+    "resolution": 0.001503134283512224,
+    "failures k=0": 67.7,
+    "failures k=2": 9.700000000000001,
+    "failures k=3": 1.9,
+    "total over best k=0": 5.30696344968281,
+    "total over best k=2": 1.0953560883642974,
+    "total over best k=3": 1.0538371362754722
+   },
+   "toto-2": {
+    "parameters (M)": 313.0,
+    "resolution": 0.0005485821775106387,
+    "failures k=0": 59.099999999999994,
+    "failures k=2": 4.3999999999999995,
+    "failures k=3": 0.8500000000000001,
+    "total over best k=0": 2.8678678863812186,
+    "total over best k=2": 1.0659193296541178,
+    "total over best k=3": 1.0447212834107105
+   },
+   "toto-2-1b": {
+    "parameters (M)": 1000.0,
+    "resolution": 0.00022474380792769234,
+    "failures k=0": 52.25,
+    "failures k=2": 4.15,
+    "failures k=3": 1.0,
+    "total over best k=0": 2.1844504992778946,
+    "total over best k=2": 1.052216727931528,
+    "total over best k=3": 1.0365900849167027
+   },
+   "toto-2-2.5b": {
+    "parameters (M)": 2500.0,
+    "resolution": 0.0001862831945324468,
+    "failures k=0": 49.9,
+    "failures k=2": 2.8000000000000003,
+    "failures k=3": 0.7000000000000001,
+    "total over best k=0": 1.993789543483822,
+    "total over best k=2": 1.05352977642534,
+    "total over best k=3": 1.0394649938998843
+   }
+  },
+  "slope of the resolution": [
+   -0.5008123136391208,
+   -0.796875890559732,
+   -0.33710822474923374
+  ],
+  "size factor that halves the failures": 27605.725508260104,
+  "size helps": true,
+  "size solves it": false
+ },
+ "Chronos-3": {
+  "models": {
+   "chronos-3-tiny": {
+    "parameters (M)": 25.0,
+    "resolution": 0.007665404371718304,
+    "failures k=0": 77.7,
+    "failures k=2": 21.4,
+    "failures k=3": 7.75,
+    "total over best k=0": 11.153434931966242,
+    "total over best k=2": 1.161254383539037,
+    "total over best k=3": 1.069000583725702
+   },
+   "chronos-3-mini": {
+    "parameters (M)": 46.0,
+    "resolution": 0.013345205933574848,
+    "failures k=0": 75.25,
+    "failures k=2": 12.85,
+    "failures k=3": 4.6,
+    "total over best k=0": 7.6574506187263145,
+    "total over best k=2": 1.100376962703891,
+    "total over best k=3": 1.0480767845713197
+   },
+   "chronos-3-small": {
+    "parameters (M)": 156.0,
+    "resolution": 0.001461650903883166,
+    "failures k=0": 70.8,
+    "failures k=2": 9.45,
+    "failures k=3": 1.9,
+    "total over best k=0": 5.355653039019804,
+    "total over best k=2": 1.06588117393851,
+    "total over best k=3": 1.0368244141926715
+   },
+   "chronos-3": {
+    "parameters (M)": 473.0,
+    "resolution": 0.0006959672877513413,
+    "failures k=0": 61.9,
+    "failures k=2": 5.35,
+    "failures k=3": 1.0999999999999999,
+    "total over best k=0": 3.050130138444726,
+    "total over best k=2": 1.0536521735486835,
+    "total over best k=3": 1.0328075033498516
+   },
+   "chronos-3-large": {
+    "parameters (M)": 1500.0,
+    "resolution": 0.0003683046694604969,
+    "failures k=0": 57.9,
+    "failures k=2": 4.75,
+    "failures k=3": 0.7000000000000001,
+    "total over best k=0": 2.792710963887314,
+    "total over best k=2": 1.0440084861712582,
+    "total over best k=3": 1.031467213295532
+   }
+  },
+  "slope of the resolution": [
+   -0.8759406549063505,
+   -1.0536331471423661,
+   -0.4737025775346779
+  ],
+  "size factor that halves the failures": 15498.213258011898,
+  "size helps": true,
+  "size solves it": false
+ },
+ "Chronos-Bolt": {
+  "models": {
+   "chronos-bolt-tiny": {
+    "parameters (M)": 9.0,
+    "resolution": 0.1501006806154893,
+    "failures k=0": 94.55,
+    "failures k=2": 51.9,
+    "failures k=3": 27.35,
+    "total over best k=0": 243.78566149187466,
+    "total over best k=2": 2.1646260123324703,
+    "total over best k=3": 1.2640566079076652
+   },
+   "chronos-bolt-mini": {
+    "parameters (M)": 21.0,
+    "resolution": 0.13908503782293255,
+    "failures k=0": 93.10000000000001,
+    "failures k=2": 52.0,
+    "failures k=3": 26.8,
+    "total over best k=0": 212.12824098554884,
+    "total over best k=2": 2.191687153958721,
+    "total over best k=3": 1.2393118420895686
+   },
+   "chronos-bolt-small": {
+    "parameters (M)": 48.0,
+    "resolution": 0.11822821916286004,
+    "failures k=0": 93.85,
+    "failures k=2": 47.8,
+    "failures k=3": 23.849999999999998,
+    "total over best k=0": 196.96999453648158,
+    "total over best k=2": 1.8448401728464998,
+    "total over best k=3": 1.2019681775193949
+   },
+   "chronos-bolt": {
+    "parameters (M)": 205.0,
+    "resolution": 0.08181157079876243,
+    "failures k=0": 92.25,
+    "failures k=2": 44.15,
+    "failures k=3": 20.8,
+    "total over best k=0": 146.60068626614043,
+    "total over best k=2": 1.6680355169092451,
+    "total over best k=3": 1.1680929069094688
+   }
+  },
+  "slope of the resolution": [
+   -0.19926967728257527,
+   -0.33464627177844897,
+   -0.07333185498323132
+  ],
+  "size factor that halves the failures": 1.6181953131673525e+38,
+  "size helps": true,
+  "size solves it": false
+ }
+}

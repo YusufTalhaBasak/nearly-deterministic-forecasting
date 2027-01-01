@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+data/
+runs/
+paper/figs/
+paper/tables/
+experiments/foundation_more/forecasts.npz
+results/bayes_report.json
+results/foundation_more_rules.json

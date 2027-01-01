@@ -1,0 +1,218 @@
+{
+ "parts": {
+  "tasks": 200,
+  "chronos-bolt": {
+   "failures": 1.0,
+   "below 0.0001": {
+    "share": 0.02180701500693763,
+    "failures if removed": 1.0
+   },
+   "below 0.001": {
+    "share": 0.05766788920761901,
+    "failures if removed": 1.0
+   },
+   "below 0.01": {
+    "share": 0.09940171516031014,
+    "failures if removed": 1.0
+   },
+   "mean shares": {
+    "below 1e-4": 0.021702516397098696,
+    "1e-4 to 1e-2": 0.07813010457697109,
+    "above 1e-2": 0.5762671256175758,
+    "no fixed filter": 0.3239002534083546
+   }
+  },
+  "chronos-2": {
+   "failures": 1.0,
+   "below 0.0001": {
+    "share": 0.043441529498888284,
+    "failures if removed": 1.0
+   },
+   "below 0.001": {
+    "share": 0.11143040995608758,
+    "failures if removed": 1.0
+   },
+   "below 0.01": {
+    "share": 0.16924295218979282,
+    "failures if removed": 1.0
+   },
+   "mean shares": {
+    "below 1e-4": 0.043386592456492803,
+    "1e-4 to 1e-2": 0.1268078064506987,
+    "above 1e-2": 0.3797412377140462,
+    "no fixed filter": 0.4500643633787622
+   }
+  },
+  "chronos-3": {
+   "failures": 0.89,
+   "below 0.0001": {
+    "share": 0.23531417496013432,
+    "failures if removed": 0.825
+   },
+   "below 0.001": {
+    "share": 0.4065682816004042,
+    "failures if removed": 0.75
+   },
+   "below 0.01": {
+    "share": 0.5037952585792069,
+    "failures if removed": 0.685
+   },
+   "mean shares": {
+    "below 1e-4": 0.23557737754257968,
+    "1e-4 to 1e-2": 0.26772635267720335,
+    "above 1e-2": 0.21240111268794437,
+    "no fixed filter": 0.2842951570922726
+   }
+  },
+  "timesfm-2.5": {
+   "failures": 0.92,
+   "below 0.0001": {
+    "share": 0.10140451453269807,
+    "failures if removed": 0.9
+   },
+   "below 0.001": {
+    "share": 0.15699806286531395,
+    "failures if removed": 0.895
+   },
+   "below 0.01": {
+    "share": 0.2214083964908964,
+    "failures if removed": 0.89
+   },
+   "mean shares": {
+    "below 1e-4": 0.10122647664548509,
+    "1e-4 to 1e-2": 0.12074470369206652,
+    "above 1e-2": 0.27157398007827077,
+    "no fixed filter": 0.5064548395841776
+   }
+  },
+  "ours s0": {
+   "failures": 0.345,
+   "below 0.0001": {
+    "share": 0.1895929076340019,
+    "failures if removed": 0.28
+   },
+   "below 0.001": {
+    "share": 0.2322471059389218,
+    "failures if removed": 0.275
+   },
+   "below 0.01": {
+    "share": 0.24695891800064276,
+    "failures if removed": 0.27
+   },
+   "mean shares": {
+    "below 1e-4": 0.18964203783248437,
+    "1e-4 to 1e-2": 0.05819787090897449,
+    "above 1e-2": 0.4336660830155415,
+    "no fixed filter": 0.31849400824299967
+   }
+  },
+  "ours s1": {
+   "failures": 0.275,
+   "below 0.0001": {
+    "share": 0.2950689466596866,
+    "failures if removed": 0.195
+   },
+   "below 0.001": {
+    "share": 0.3534808837465448,
+    "failures if removed": 0.18
+   },
+   "below 0.01": {
+    "share": 0.38074814803497836,
+    "failures if removed": 0.18
+   },
+   "mean shares": {
+    "below 1e-4": 0.29446180741914046,
+    "1e-4 to 1e-2": 0.08746375290134697,
+    "above 1e-2": 0.13303436269007857,
+    "no fixed filter": 0.48504007698943397
+   }
+  },
+  "ours s2": {
+   "failures": 0.3,
+   "below 0.0001": {
+    "share": 0.25963167431389356,
+    "failures if removed": 0.23
+   },
+   "below 0.001": {
+    "share": 0.3145121934106991,
+    "failures if removed": 0.22
+   },
+   "below 0.01": {
+    "share": 0.33900912558441915,
+    "failures if removed": 0.215
+   },
+   "mean shares": {
+    "below 1e-4": 0.25944339604795946,
+    "1e-4 to 1e-2": 0.0809015083748254,
+    "above 1e-2": 0.13513575890062998,
+    "no fixed filter": 0.5245193366765851
+   }
+  },
+  "ours": {
+   "mean shares": {
+    "below 1e-4": 0.24784908043319476,
+    "1e-4 to 1e-2": 0.07552104406171563,
+    "above 1e-2": 0.23394540153541668,
+    "no fixed filter": 0.4426844739696729
+   },
+   "failures": 0.30666666666666664,
+   "below 0.0001": {
+    "share": 0.248097842869194,
+    "failures if removed": 0.23500000000000001
+   },
+   "below 0.001": {
+    "share": 0.30008006103205526,
+    "failures if removed": 0.225
+   },
+   "below 0.01": {
+    "share": 0.3222387305400134,
+    "failures if removed": 0.22166666666666668
+   }
+  }
+ },
+ "size": {
+  "median noise": 0.0003199106890951415,
+  "median input power, k = 0..3": [
+   0.9686314758390647,
+   0.02579063557740905,
+   0.0020366160324703933,
+   0.0006340094270546915
+  ],
+  "chronos-bolt": {
+   "median squared error, k = 0..3": [
+    0.0233087611069297,
+    0.0015899234324521115,
+    0.00012331750369231026,
+    3.068837012063245e-05
+   ],
+   "falls by": 759.5307608486747
+  },
+  "chronos-2": {
+   "median squared error, k = 0..3": [
+    0.004624228867094229,
+    0.0002975099347720166,
+    4.08153286190577e-05,
+    1.452097626607551e-05
+   ],
+   "falls by": 318.45165107097785
+  },
+  "chronos-3": {
+   "median squared error, k = 0..3": [
+    0.00044160548666539713,
+    4.289189914794328e-05,
+    1.3360028932826384e-05,
+    7.91299501091477e-06
+   ],
+   "falls by": 55.80762859780269
+  },
+  "timesfm-2.5": {
+   "median squared error, k = 0..3": [
+    0.0009647960576243607,
+    0.00011286344315060332,
+    2.0514228472636037e-05,
+    9.48272171547902e-06
+   ],
+   "falls by": 101.74252567693577
+  }
+ }
+}
